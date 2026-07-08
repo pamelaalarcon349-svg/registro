@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset=utf-8>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>INAOE - Preguntas Frecuentes</title>
+    <link rel="shortcut icon" href="src/favicon.png" type="image/x-icon">
+    <link href="https://framework-gb.cdn.gob.mx/assets/styles/main.css" rel="stylesheet">
+
+    <link rel="shortcut icon" href="https://framework-gb.cdn.gob.mx/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <!-- ========================================== -->
+    <!-- SELECT2 CSS -->
+    <!-- ========================================== -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <!-- CSS propios -->
+    <link rel="stylesheet" href="vendor/bootstrap/css/form.css">
+    <link rel="stylesheet" href="vendor/bootstrap/css/responsive.css">
+    <link rel="stylesheet" href="vendor/bootstrap/css/style.css">
+
+    <style>
+        .section-title {
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.3);
+            padding-bottom: 5px;
+            color: #333;
+        }
+
+        .input-error {
+            border-color: #d9534f !important;
+            box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(217, 83, 79, .6) !important;
+        }
+
+        .error-mensaje {
+            color: #d9534f;
+            font-size: 12px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .deshabilitado-total {
+            pointer-events: none;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .alerta-numeros {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #f0ad4e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            z-index: 9999;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            animation: fadeOut 2.5s forwards;
+        }
+
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .modal-lg {
+            max-width: 800px;
+        }
+
+        #modalResumen ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        #modalResumen ul li {
+            padding: 3px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        #modalResumen ul li:last-child {
+            border-bottom: none;
+        }
+
+        .periodo-mensaje {
+            color: #666;
+            font-style: italic;
+            padding: 10px 0;
+        }
+
+        /* ========================================== */
+        /* ESTILOS PARA SELECT2 */
+        /* ========================================== */
+        .select2-container--default .select2-selection--single {
+            height: 50px !important;
+            border: 1px solid rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 38px;
+            color: #495057;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px;
+        }
+
+        .select2-dropdown {
+            border-color: #ced4da;
+            border-radius: 4px;
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 6px 12px;
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Estilo para cuando el select está en error */
+        .select2-container--error .select2-selection--single {
+            border-color: #d9534f !important;
+            box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(217, 83, 79, .6) !important;
+        }
+
+        /* Estilos para validación de email */
+        .is-valid {
+            border-color: #198754 !important;
+        }
+
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+
+        /* ========================================== */
+        /* ESTILOS PARA PREGUNTAS FRECUENTES */
+        /* ========================================== */
+        .faq-container {
+            margin-top: 30px;
+        }
+
+        .faq-item {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-item h4 {
+            color: #5A1332;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .faq-item h4 i {
+            margin-right: 12px;
+            font-size: 20px;
+        }
+
+        .faq-item p {
+            margin-bottom: 10px;
+            line-height: 1.7;
+            color: #333;
+        }
+
+        .faq-item ul,
+        .faq-item ol {
+            padding-left: 25px;
+            margin-bottom: 12px;
+        }
+
+        .faq-item ul li,
+        .faq-item ol li {
+            margin-bottom: 6px;
+            line-height: 1.7;
+            color: #333;
+        }
+
+        .faq-item ul li strong,
+        .faq-item ol li strong {
+            color: #5A1332;
+        }
+
+        .faq-item .alert {
+            margin-top: 12px;
+            border-radius: 4px;
+        }
+
+        .faq-item .text-muted {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .faq-item .text-muted i {
+            margin-right: 5px;
+        }
+
+        /* Separación entre título y primera pregunta */
+        .faq-header {
+            margin-bottom: 35px;
+        }
+
+        .faq-header h1 {
+            margin-bottom: 10px;
+        }
+
+        .faq-header .subtitle {
+            color: #666;
+            font-size: 16px;
+            font-weight: normal;
+        }
+
+        /* Estilos para el número de pregunta */
+        .faq-number {
+            display: inline-block;
+            background-color: #5A1332;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            text-align: center;
+            line-height: 28px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .faq-item h4 .faq-number {
+            display: inline-block;
+            background-color: #5A1332;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            text-align: center;
+            line-height: 28px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Estilo para la primera pregunta con más espacio */
+        .faq-item:first-child {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body style="background-color: white">
+    <div class="container">
+        <div class="col">
+            <div id="app">
+                <nav-researcher></nav-researcher>
+            </div>
+            <hr>
+
+            <main class="page">
+                <div class="container">
+                    <ol class="breadcrumb">
+                        <li><a href="https://www.gob.mx/"><span class="icon-home" aria-hidden="true"></span></a></li>
+                        <li><a href="#Inicio">Inicio</a></li>
+                        <li class="active">Preguntas Frecuentes a programas de Posgrado</li>
+                    </ol>
+
+                    <!-- ========================================== -->
+                    <!-- PREGUNTAS FRECUENTES -->
+                    <!-- ========================================== -->
+                    <div class="faq-header">
+                        <div class="row">
+                            <div class="col-12 col-lg-10">
+                                <h1>
+                                    Preguntas frecuentes para Estudios de posgrado en el INAOE
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-container">
+                        <div class="row">
+                            <div class="col-12">
+                                <!-- ========================================== -->
+                                <!-- PREGUNTA 1 -->
+                                <!-- ========================================== -->
+                                <div class="faq-item">
+                                    <h4>
+                                        <span class="faq-number">1</span>
+                                        ¿Qué posgrados puedo estudiar en el INAOE?
+                                    </h4>
+                                    <p>El INAOE ofrece los siguientes programas de posgrado:</p>
+                                    <p><strong>Maestrías en:</strong></p>
+                                    <ul>
+                                        <li>Ciencias en la Especialidad de Astrofísica</li>
+                                        <li>Ciencias en la Especialidad de Óptica</li>
+                                        <li>Ciencias en la Especialidad de Electrónica</li>
+                                        <li>Ciencias en el Área de Ciencias Computacionales</li>
+                                        <li>Ciencias en el Área de Ciencia y Tecnología del Espacio</li>
+                                        <li>Ciencias y Tecnologías Biomédicas</li>
+                                        <li>Ciencias y Tecnologías de Seguridad</li>
+                                    </ul>
+                                    <p><strong>Doctorados en:</strong></p>
+                                    <ul>
+                                        <li>Ciencias en la Especialidad de Astrofísica</li>
+                                        <li>Ciencias en la Especialidad de Óptica</li>
+                                        <li>Ciencias en la Especialidad de Electrónica</li>
+                                        <li>Ciencias en el Área de Ciencias Computacionales</li>
+                                        <li>Ciencias en el Área de Ciencia y Tecnología del Espacio</li>
+                                        <li>Ciencias y Tecnologías Biomédicas</li>
+                                    </ul>
+                                    <p><strong>Especialidad en:</strong></p>
+                                    <ul>
+                                        <li>Tecnologías de Semiconductores</li>
+                                    </ul>
+
+                                </div>
+                                <!-- ========================================== -->
+                                <!-- PREGUNTA 2 -->
+                                <!-- ========================================== -->
+                                <div class="faq-item">
+                                    <h4>
+                                        <span class="faq-number">2</span>
+                                        ¿Cuál es el tiempo de duración de los posgrados en el INAOE?
+                                    </h4>
+                                    <p>La duración de los programas de posgrado es la siguiente:</p>
+                                    <ul>
+                                        <li><strong>Maestría:</strong> 2 años</li>
+                                        <li><strong>Doctorado:</strong> 4 años </li>
+                                    </ul>
+                                </div>
+                                <!-- ========================================== -->
+                                <!-- PREGUNTA 3 -->
+                                <!-- ========================================== -->
+                                <div class="faq-item">
+                                    <h4>
+                                        <span class="faq-number">3</span>
+                                        ¿Qué pasos debo seguir para poder inscribirme a un posgrado del INAOE?
+                                    </h4>
+                                    <ol>
+                                        <li>Consulta las convocatorias de admisión a programas de posgrado al INAOE  <a href="https://posgrados.inaoep.mx/convocatorias" target="_blank">https://posgrados.inaoep.mx/convocatorias</a>, en febrero para todas las maestrías y para la maestría en Ciencias con Especialidad en Óptica en septiembre, en mayo y agosto para doctorado para que conozcas las fechas de apertura y cierre de convocatorias, fechas de exámenes de admisión, cursos propedéuticos y entrevistas.</li>
+                                        <li>Realizar tu Solicitud de Admisión en línea.</li>
+                                        <li>Solicitar a tu recomendante descargar el formato de la carta de recomendación. A tu asesor(Sólo para ingreso a Doctorados) descargar la carta compromiso  llenarla, firmarla y enviarla al correo electrónico admisiones@inaoep.mx</li>
+                                        <li>Espera recibir un correo de admisiones@inaoep.mx para informarte si tu solicitud de admisión fue aceptada o rechazada. Si fue aceptada deberás enviar tus documentos de acuerdo con las instrucciones que recibas en dicho correo, también deberás informar la modalidad de ingreso de tu preferencia: Examen de Admisión o Cursos propedéuticos</li>
+                                        <li>Si elegiste examen de admisión como forma de ingreso a una maestría o si elegiste ingresar a un doctorado, acude a las oficinas del INAOE ubicadas en Calle Luis Enrique Erro No.1, Santa María Tonantzintla, San Andrés Cholula, Puebla, Código Postal 72840, al departamento de Servicios Escolares en las fechas y horarios que aparece en la convocatoria, para que realices tu examen de admisión.</li>
+                                        <li>Si elegiste cursos propedéuticos  como modalidad de admisión a una maestría, preséntate en las oficinas del INAOE ubicadas en Calle Luis Enrique Erro No.1, Santa. María Tonantzintla, San Andrés Cholula, Puebla, Código Postal 72840, al departamento de Servicios Escolares en las fecha y horario de los cursos propedéuticos que son publicados en la convocatoria.</li>
+                                        <li>Si acreditas alguna de las dos opciones de admisión, preséntate en el departamento de Servicios Escolares con los documentos requisitados en las fechas y horario publicados en la convocatoria para que realices tu inscripción y te asignen tu número de control y matrícula.</li>
+                                    </ol>
+                                </div>
+                                <!-- ========================================== -->
+                                <!-- PREGUNTA 4 -->
+                                <!-- ========================================== -->
+                                <div class="faq-item">
+                                    <h4>
+                                        <span class="faq-number">4</span>
+                                        ¿Como puedo acceder a una beca?
+                                    </h4>
+                                    <p>Los programas de posgrado del INAOE, están dentro del <strong>Sistema
+                                            Nacional de Posgrados-SNP</strong> de Conahcyt, por lo tanto a todos los
+                                        alumnos que son aceptados a los programas del Instituto, podrán acceder a las
+                                        becas otorgadas por el Conacyt.</p>
+                                    <ul>
+                                        <p><strong>REQUISITOS PARA SOCILITAR BECA CONACYT:</strong> <a
+                                                href="https://secihti.mx/becas_posgrados/becas-nacionales/"
+                                                target="_blank">
+                                                "https://sechihti.mx/becas_posgrados/becas-nacionales/</a></p>
+                                        <p><strong>Maestría:</strong></p>
+                                        <li>Grado de Licenciatura</li>
+                                        <li>Promedio mínimo de 8.0</li>
+                                        <p><strong>Doctorado:</strong></p>
+                                        <li>Grado de Maestría</li>
+                                        <li>Promedio mínimo de 8.0</li>
+                                        <li>Carta de Liberación de beca anterior</li>
+                                        <p>Nota:<strong> No se podrá tramitar la beca de Conahcyt a quién no cumpla con
+                                                estos requisitos</strong></p>
+                                        <p><strong>BECAS INAOE</strong></p>
+                                        <li>Tesis y proyecto terminal a alumnos internos</li>
+                                        <li>Apoyo para la asistencia a congresos:</li>
+                                        <p>Este apoyo consiste en un monto anual que reciben todos los alumnos del INAOE
+                                            cuyos trabajos son aceptados en congresos nacionales o internacionales,
+                                            previa autorización de la academia respectiva, para mayor información
+                                            comunicarse al correo: s_dfa@inaoep.mx</p>
+                                        <li>subsidio para comida:</li>
+                                        <p>El INAOE subsidia el 50% del costo de la comida, en el comedor institucional
+                                        </p>
+                                        <a
+                                            href="https://posgrados.inaoep.mx/archivos2020s/TRAMITES_Y_SERVICIOS/BECASCONVOCATORIAS/CONVOCATORIA_BECAS_2026.pdf">
+                                            <strong>Convocatoria de Becas INAOE - 2026</strong>
+                                        </a>
+                                        <br>
+                                        <br>
+                                        <a
+                                            href="https://posgrados.inaoep.mx/archivos2020s/TRAMITES_Y_SERVICIOS/BECASCONVOCATORIAS/Convocatoria_de_colaboracion_-2026.pdf">
+                                            <strong>Convocatoria de becas de Colaboración - 2026</strong>
+                                        </a>
+                                        <!-- ========================================== -->
+                                        <div style="background:#f8f9fa; padding:12px; margin-top:20px;">
+                                            <strong>Informes:</strong><br>
+                                            C.María Esther Montes Tecanhuey<br>
+                                            Responsable del área de Becas<br>
+                                            <a href="mailto:becas_inaoe@inaoep.mx">becas_inaoe@inaoep.mx</a><br>
+                                            Tel: (52) 222 266 31 00 Ext. 3509<br>
+                                            Horario: Lunes a Viernes de 10:00 a.m a 17:00 hrs.
+                                        </div>
+                                    </ul>
+                                </div>
+
+                                <!-- ========================================== -->
+                                <!-- PREGUNTA 6 -->
+                                <!-- ========================================== -->
+                                <div class="faq-item">
+                                    <h4>
+                                        <span class="faq-number">5</span>
+                                        ¿En dónde puedo consultar las convocatorias de ingreso  a los posgrados del
+                                        INAOE?
+                                    </h4>
+                                    <p>Las convocatorias de ingreso 2026 están disponibles en:</p>
+                                    <p>En el sitio web del INAOE <strong>http://www.inaoep.mx</strong>, en la sección de Formación Académica</p>
+                                </div>
+                                <!-- ========================================== -->
+                                <!-- PREGUNTA 7 -->
+                                <!-- ========================================== -->
+                                <div class="faq-item">
+                                    <h4>
+                                        <span class="faq-number">6</span>
+                                        ¿Cuáles son los pasos para el proceso de titulación?
+                                    </h4>
+                                    <p><strong>Expedición de grado académico-título </strong></p>
+                                    <p>Para realizar el trámite de solicitud de Título de grado digital, tendrá que
+                                        completar los pasos del procedimiento descrito a continuación:</p>
+                                    <ol>
+                                        <li>Contar con expediente completo, verificarlo con la persona responsable de la
+                                            Oficina de Exámenes de Grado y Graduados. <a
+                                                href="mailto:examenesdegrado@inaoep.mx">examenesdegrado@inaoep.mx</a>
+                                        </li>
+                                        <li>Tener registro<strong> completo </strong> en el Sistema de Seguimiento de
+                                            Egresados <a
+                                                href="https://posgrados.inaoep.mx/egresados">https://posgrados.inaoep.mx/egresados</a></strong>
+                                        </li>
+                                        <p><strong>Solicitud de Título de grado electrónico: </strong><a
+                                                    href="https://forms.gle/D7VSny6mzkx1MaJx6">https://forms.gle/D7VSny6mzkx1MaJx6</a>
+                                        </p>
+                                        <p> NOTA:<strong> El trámite de expedición de título no tiene costo y el tiempo
+                                                aproximado de entrega es de 3 meses </strong>
+                                        </p>
+                                        <p><strong>Solicitud de Diploma de grado (solo para graduados(as) extranjeros):</strong></p>
+                                        
+                                        <a href="https://forms.gle/E1WjfuZWKT9qdhi98">https://forms.gle/E1WjfuZWKT9qdhi98</a>
+
+                                        <p>información adicional:</p>
+                                        <ol>
+                                        <li>Graduados(as) extranjeros(as): En caso de solicitar Título digital, tendrán
+                                            que contar con la convalidación de estudios de bachillerato y licenciatura,
+                                            para mayor información enviar un correo a <a href="mailto:serviciosescolares@inaoep,mx">serviciosescolares@inaoep.mx</a></li>
+                                        <li>La Cédula Profesional es un trámite personal y lo podrá gestionar a través
+                                            de la página <a href="https://www.gob.mx/cedulaprofesional" target="_blank">https://www.gob.mx/cedulaprofesional</a>, con su CURP, e.firma y tarjeta de crédito o débito; solo
+                                            si ya cuenta con el título de grado digital. Dicho trámite lo gestionará la
+                                            Dirección general de Profesiones no el INAOE.</li>
+                                        <p> NOTA: <strong>El trámite de expedición de título no tiene costo y el tiempo
+                                                aproximado de entrega es de 2 semanas.</strong></p>
+                                        <div style="background:#f8f9fa; padding:12px; margin-top:20px;">
+                                            <strong>Informes:</strong><br>
+                                            Lic. Militza Macias Garcini<br>
+                                            Responsable del Área de Titulación y Seguimiento de Egresados<br>
+                                            <a href="mailto:titulacion@inaoep.mx">titulacion@inaoep.mx</a><br>
+                                            Tel: (52) 222 266 31 00 Ext. 3510<br>
+                                            Horario de atención: Lunes a Viernes de 8:30 a.m a 15:00 hrs.
+                                        </div>
+                                    </ol>
+                                    </ol>
+                                    <p></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- ========================================== -->
+            <!-- SCRIPTS -->
+            <!-- ========================================== -->
+            <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+            <script src="https://framework-gb.cdn.gob.mx/gobmx.js"></script>
+            <script src="https://framework-gb.cdn.gob.mx/assets/scripts/jquery-ui-datepicker.js"></script>
+            <script src="https://framework-gb.cdn.gob.mx/gobmx.js"></script>
+            <script src="vendor/bootstrap/js/bootstrap.bundle.js"></script>
+
+            <!-- ========================================== -->
+            <!-- SELECT2 JS -->
+            <!-- ========================================== -->
+            <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+            <script src="controllers/validation/Tools.js"></script>
+            <script src="views/Components/nav/navRegister.js"></script>
+
+            <!-- MVC -->
+            <script src="./models/ValidacionModel.js"></script>
+            <script src="./models/Model.js"></script>
+            <script src="./views/View.js"></script>
+            <script src="./controllers/Controller.js"></script>
+        </div>
+    </div>
+</body>
+
+</html>

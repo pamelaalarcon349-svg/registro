@@ -4,12 +4,12 @@ class AdmisionController {
     constructor(modelo, vista) {
         this.model = modelo;
         this.view = vista;
-        console.log('🔧 Controller inicializado');
+        console.log('Controller inicializado');
         this.inicializar();
     }
 
     inicializar() {
-        console.log('🔧 Inicializando controlador...');
+        console.log('Inicializando controlador...');
         this.view.inicializarCalendario();
         this.view.ocultarElementosIniciales();
         this.vincularEventos();
@@ -27,11 +27,11 @@ class AdmisionController {
             this.view.selectTipoCalle.dispatchEvent(new Event('change'));
         }
         
-        console.log('✅ Controller inicializado correctamente');
+        console.log('Controller inicializado correctamente');
     }
     
     vincularEventos() {
-        console.log('🔗 Vinculando eventos...');
+        console.log('Vinculando eventos...');
         
         // Evento para nacionalidad
         document.querySelectorAll('input[name="nacionalidad"]').forEach(radio => {
@@ -58,42 +58,42 @@ class AdmisionController {
         // Evento para el botón enviar - Usar evento directo
         const btnEnviarModal = document.getElementById('btnEnviarModal');
         if (btnEnviarModal) {
-            console.log('✅ Botón "Enviar solicitud" vinculado desde Controller');
+            console.log('Botón "Enviar solicitud" vinculado desde Controller');
             btnEnviarModal.addEventListener('click', (evento) => {
                 evento.preventDefault();
-                console.log('🖱️ Click en "Enviar solicitud" desde Controller');
+                console.log('Click en "Enviar solicitud" desde Controller');
                 this.validarYMostrarResumen();
             });
         } else {
-            console.warn('⚠️ Botón "btnEnviarModal" no encontrado en Controller');
+            console.warn('Botón "btnEnviarModal" no encontrado en Controller');
         }
 
         // Evento para confirmar envío - Usar evento directo
         const btnConfirmar = document.getElementById('confirmarEnvio');
         if (btnConfirmar) {
-            console.log('✅ Botón "Confirmar envío" vinculado desde Controller');
+            console.log('Botón "Confirmar envío" vinculado desde Controller');
             btnConfirmar.addEventListener('click', () => {
-                console.log('🖱️ Click en "Confirmar envío" desde Controller');
+                console.log('Click en "Confirmar envío" desde Controller');
                 this.view.ocultarResumen();
                 this.enviarDatos();
             });
         } else {
-            console.warn('⚠️ Botón "confirmarEnvio" no encontrado en Controller');
+            console.warn('Botón "confirmarEnvio" no encontrado en Controller');
         }
 
         // Escuchar eventos personalizados (respaldo)
         document.addEventListener('validarEnvio', () => {
-            console.log('📡 Evento "validarEnvio" recibido');
+            console.log('Evento "validarEnvio" recibido');
             this.validarYMostrarResumen();
         });
 
         document.addEventListener('confirmarEnvio', (e) => {
-            console.log('📡 Evento "confirmarEnvio" recibido');
+            console.log('Evento "confirmarEnvio" recibido');
             this.view.ocultarResumen();
             this.enviarDatos();
         });
         
-        console.log('✅ Eventos vinculados correctamente');
+        console.log('Eventos vinculados correctamente');
     }
 
     // ==========================================
@@ -203,7 +203,7 @@ class AdmisionController {
             }, 100);
         });
 
-        console.log('✅ Validación de email inicializada');
+        console.log('Validación de email inicializada');
     }
 
     validarEmailEnTiempoReal() {
@@ -272,7 +272,7 @@ class AdmisionController {
         const radiosRevisados = new Set();
 
         const camposRequeridos = this.view.form.querySelectorAll('[required]');
-        console.log('🔍 Validando', camposRequeridos.length, 'campos requeridos');
+        console.log('Validando', camposRequeridos.length, 'campos requeridos');
         
         camposRequeridos.forEach(campo => {
             if (campo.disabled) {
@@ -281,7 +281,7 @@ class AdmisionController {
 
             // Saltar CURP si es extranjero
             if (campo.id === 'curp' && this.view.esNacionalidadExtranjera()) {
-                console.log('⏭️ CURP omitido (extranjero)');
+                console.log('CURP omitido (extranjero)');
                 return;
             }
 
@@ -377,7 +377,7 @@ class AdmisionController {
     // VALIDAR Y MOSTRAR RESUMEN
     // ==========================================
     validarYMostrarResumen() {
-        console.log('📋 Iniciando validación...');
+        console.log(' Iniciando validación...');
         this.view.limpiarValidaciones();
 
         const emailValido = this.validarEmailParaEnvio();
@@ -398,7 +398,7 @@ class AdmisionController {
                          paisValido &&
                          nacionalidadExtranjeraValida;
 
-        console.log('📊 Validación completa:', esValido ? '✅ Válida' : '❌ Inválida');
+        console.log('Validación completa:', esValido ? 'Válida' : ' Inválida');
 
         if (!esValido) {
             this.view.mostrarBanner('error');
@@ -418,7 +418,7 @@ class AdmisionController {
             const html = this.view.construirResumen(datos);
             this.view.mostrarResumen(html);
         } catch (error) {
-            console.error('❌ Error al mapear datos:', error);
+            console.error(' Error al mapear datos:', error);
             this.view.mostrarBanner('error');
             alert(error.message);
         }
@@ -447,7 +447,7 @@ class AdmisionController {
 
                 const datos = this.model.mapearDatosFormulario(this.view.form);
                 
-                console.log('📤 Enviando datos:', datos);
+                console.log(' Enviando datos:', datos);
                 
                 // Aquí iría la llamada al backend
                 // const resultado = await enviarDatosAlServidor(datos);
@@ -459,11 +459,11 @@ class AdmisionController {
                 btn.disabled = false;
                 
                 this.view.mostrarBanner('exito');
-                alert('✅ Solicitud enviada con éxito. Pronto recibirás respuesta del INAOE.');
+                alert(' Solicitud enviada con éxito. Pronto recibirás respuesta del INAOE.');
             }
             
         } catch (error) {
-            console.error('❌ Error al enviar:', error);
+            console.error(' Error al enviar:', error);
             alert('Error al enviar la solicitud. Por favor intenta de nuevo.');
             
             const btn = document.getElementById('confirmarEnvio');
@@ -479,14 +479,14 @@ class AdmisionController {
 // INICIALIZACIÓN
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('🚀 Inicializando aplicación...');
+    console.log(' Inicializando aplicación...');
     
     if (typeof AdmisionModel === 'undefined') {
-        console.error('❌ AdmisionModel no está definida');
+        console.error(' AdmisionModel no está definida');
         return;
     }
     if (typeof AdmisionView === 'undefined') {
-        console.error('❌ AdmisionView no está definida');
+        console.error('AdmisionView no está definida');
         return;
     }
     
@@ -498,8 +498,8 @@ document.addEventListener('DOMContentLoaded', () => {
         window.controller = controller;
         window.view = view;
         
-        console.log('✅ Aplicación inicializada correctamente');
+        console.log('Aplicación inicializada correctamente');
     } catch (error) {
-        console.error('❌ Error al inicializar:', error);
+        console.error(' Error al inicializar:', error);
     }
 });

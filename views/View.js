@@ -1125,9 +1125,7 @@ class AdmisionView {
         const experiencia = datos.experienciaLaboral || [];
         const publicaciones = datos.publicaciones || [];
 
-        const emailDisplay = email !== 'No especificado' 
-            ? `<span style="color: #198754; font-weight: bold;">✓ ${this.texto(email)}</span>`
-            : this.texto(email);
+        const emailDisplay = this.texto(email);
 
         let html = `
             <div class="section-title">DATOS GENERALES DEL ASPIRANTE</div>

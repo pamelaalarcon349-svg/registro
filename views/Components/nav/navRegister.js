@@ -38,7 +38,12 @@ class NavBar extends HTMLElement {
                 <a>Ayuda</a>
               </li>
               <li class="dropdown">
-             
+
+              <li class="dropdown">
+              <a href="../Preg_frecuentes.html" target="_blank" rel="noopener noreferrer">
+               Preguntas frecuentes
+              </a>
+              </li>
               </li>
             </ul>
           </div>
