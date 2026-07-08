@@ -1,25 +1,27 @@
 <?php
-// test_guardar.php - Prueba directa del guardado
-
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-echo "<h2>Prueba de guardado</h2>";
+// debug_insert.php - Archivo para depurar el INSERT
 
 require_once 'config/settings.php';
 require_once 'models/DBConnectionModel.php';
 require_once 'models/SQLQueries/DatabaseQueries.php';
 require_once 'models/SQLQueries/AspiranteQueries.php';
 
+$db = new DBConnectionModel();
+if (!$db->createConnection()) {
+    die("Error de conexión: " . $db->getErrorMessage());
+}
+
+$conn = $db->getConnection();
+
 // Datos de prueba
-$datos = [
+$datosPrueba = [
     'nacionalidad' => 'Mexicana',
     'curp' => 'GODE900101HDFRRL09',
     'nombre' => 'JUAN',
     'primerApellido' => 'PEREZ',
     'segundoApellido' => 'GOMEZ',
     'sexo' => 'HOMBRE',
-    'fechaNacimiento' => '1990-01-01',
+    'fechaNacimiento' => '01/01/1990',
     'lugarNacimiento' => 'CDMX',
     'contacto' => [
         'lada' => '+52',
@@ -76,24 +78,14 @@ $datos = [
     ]
 ];
 
-echo "Conectando a la base de datos...<br>";
-$db = new DBConnectionModel();
-if (!$db->createConnection()) {
-    die("Error de conexión: " . $db->getErrorMessage());
-}
-echo "✅ Conexión exitosa<br>";
-
-$conn = $db->getConnection();
 $aspiranteQueries = new AspiranteQueries($conn);
-
-echo "Intentando guardar...<br>";
-$resultado = $aspiranteQueries->guardarAspirante($datos);
+$resultado = $aspiranteQueries->guardarAspirante($datosPrueba);
 
 if ($resultado) {
     $id = $aspiranteQueries->obtenerUltimoId();
-    echo "✅ ¡Registro insertado con éxito! ID: $id<br>";
+    echo "✅ Registro insertado con ID: " . $id;
 } else {
-    echo "❌ Error: " . $aspiranteQueries->getLastError() . "<br>";
+    echo "❌ Error al insertar: " . $aspiranteQueries->getLastError();
 }
 
 $db->closeConnection();

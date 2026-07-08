@@ -18,7 +18,8 @@ class AdmisionController {
         this.inicializarLada();
         this.inicializarAnioIngreso();
         this.inicializarValidacionEmail();
-        
+        this.inicializarValidacionesEspeciales();  
+
         if (this.view.selectParentesco) {
             this.view.selectParentesco.dispatchEvent(new Event('change'));
         }
@@ -72,7 +73,8 @@ class AdmisionController {
                 this.view.ocultarResumen();
                 this.enviarDatos();
             });
-        } else {
+        }
+         else {
             console.warn('⚠️ Botón "confirmarEnvio" no encontrado en Controller');
         }
 
@@ -133,45 +135,71 @@ class AdmisionController {
         });
     }
 
-    inicializarAnioIngreso() {
-        const input = document.getElementById('anioIngreso');
-        if (!input) return;
+   // ==========================================
+// INICIALIZAR AÑO DE INGRESO (PERMITIR 2026 O SUPERIOR)
+// ==========================================
+inicializarAnioIngreso() {
+    const input = document.getElementById('anioIngreso');
+    if (!input) return;
+    
+    if (input.value === '') {
         input.value = '2026';
-        input.addEventListener('focus', () => {
-            if (input.value === '') {
-                input.value = '2026';
-            }
-        });
-        input.addEventListener('input', () => {
-            let numeros = input.value.replace(/\D/g, '');
-            if (!numeros.startsWith('2026')) {
-                numeros = '2026';
-            }
-            input.value = numeros.substring(0, 4);
-        });
-        input.addEventListener('keydown', (e) => {
-            if (
-                (e.key === 'Backspace' || e.key === 'Delete') &&
-                input.selectionStart <= 4
-            ) {
-                e.preventDefault();
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                input.setSelectionRange(4, 4);
-            }
-        });
-        input.addEventListener('click', () => {
-            if (input.selectionStart < 4) {
-                input.setSelectionRange(4, 4);
-            }
-        });
-        input.addEventListener('paste', (e) => {
-            e.preventDefault();
+    }
+    
+    // ✅ SOLO PERMITIR NÚMEROS
+    input.addEventListener('input', () => {
+        let numeros = input.value.replace(/\D/g, '');
+        input.value = numeros.substring(0, 4);
+    });
+    
+    // ✅ VALIDAR QUE SEA 2026 O SUPERIOR
+    input.addEventListener('blur', () => {
+        const valor = input.value.trim();
+        if (valor === '') {
             input.value = '2026';
+            return;
+        }
+        
+        const anio = parseInt(valor);
+        if (isNaN(anio)) {
+            input.value = '2026';
+            return;
+        }
+        
+        if (anio < 2026) {
+            alert('El año de ingreso debe ser 2026 o superior');
+            input.value = '2026';
+        }
+    });
+}
+ // ==========================================
+// INICIALIZAR VALIDACIONES ESPECIALES
+// ==========================================
+inicializarValidacionesEspeciales() {
+    // Validación de teléfonos - CONECTA LOS CAMPOS CON LA VALIDACIÓN
+    ['telFijo', 'telMovil', 'telFijoEmergencia', 'telMovilEmergencia'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) {
+            input.addEventListener('blur', () => {
+                this.validarTelefono(input);
+            });
+            input.addEventListener('input', () => {
+                this.validarTelefono(input);
+            });
+        }
+    });
+    
+    // Validación de código postal
+    const cpInput = document.getElementById('cp');
+    if (cpInput) {
+        cpInput.addEventListener('blur', () => {
+            this.validarCP(cpInput);
         });
     }
-
+    
+    
+    console.log('✅ Validaciones especiales inicializadas');
+}
     inicializarValidacionEmail() {
         const emailInput = document.getElementById('email');
         if (!emailInput) return;
@@ -190,7 +218,64 @@ class AdmisionController {
 
         console.log('✅ Validación de email inicializada');
     }
+validarCP(input) {
+    if (!input) return;
+    
+    const valor = input.value.trim();
+    if (valor === '') {
+        this.view.mostrarErrorCampo(input, 'El código postal es obligatorio');
+        input.classList.add('is-invalid');
+        return;
+    }
+    
+    const resultado = this.model.validarCP(valor);
+    if (resultado.valido) {
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        this.view.limpiarErrorCampo(input);
+    } else {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        this.view.mostrarErrorCampo(input, resultado.mensaje);
+    }
+}
+// ==========================================
+// VALIDACIÓN DE CURP EN TIEMPO REAL (SOLO LONGITUD)
+// ==========================================
+validarCURPEnTiempoReal() {
+    const curpInput = document.getElementById('curp');
+    if (!curpInput) return;
+    
+    if (this.view.nacionalidadExtranjeraContainer.style.display !== 'none') {
+        return;
+    }
 
+    const curp = curpInput.value.trim().toUpperCase();
+    
+    if (curp === '') {
+        curpInput.classList.remove('is-valid', 'is-invalid');
+        this.view.limpiarErrorCampo(curpInput);
+        return;
+    }
+
+    // Convertir a mayúsculas automáticamente
+    if (curpInput.value !== curp) {
+        curpInput.value = curp;
+    }
+
+    // ✅ SOLO VALIDA LONGITUD - 18 CARACTERES EXACTOS
+    if (curp.length !== 18) {
+        curpInput.classList.add('is-invalid');
+        curpInput.classList.remove('is-valid');
+        this.view.mostrarErrorCampo(curpInput, 'La CURP debe tener exactamente 18 caracteres');
+        return;
+    }
+
+    // ✅ SI TIENE 18 CARACTERES, ES VÁLIDO (SIN IMPORTAR EL FORMATO)
+    curpInput.classList.remove('is-invalid');
+    curpInput.classList.add('is-valid');
+    this.view.limpiarErrorCampo(curpInput);
+}
     validarEmailEnTiempoReal() {
         const emailInput = document.getElementById('email');
         if (!emailInput) return;
@@ -214,7 +299,36 @@ class AdmisionController {
             this.view.mostrarErrorCampo(emailInput, resultado.mensaje);
         }
     }
+validarTelefono(input) {
+    if (!input) return;
+    
+    const valor = input.value.trim();
+    
+    // Si está vacío y no es requerido, no mostrar error
+    if (valor === '') {
+        if (!input.hasAttribute('required')) {
+            input.classList.remove('is-invalid');
+            this.view.limpiarErrorCampo(input);
+            return;
+        }
+        this.view.mostrarErrorCampo(input, 'El teléfono es obligatorio');
+        input.classList.add('is-invalid');
+        return;
+    }
+    
+    // ✅ USAR EL MODEL PARA VALIDAR (10-15 dígitos)
+    const resultado = this.model.validarTelefono(valor);
+    if (resultado.valido) {
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        this.view.limpiarErrorCampo(input);
+    } else {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        this.view.mostrarErrorCampo(input, resultado.mensaje);
+    }
 
+    }
     validarEmailParaEnvio() {
         const emailInput = document.getElementById('email');
         const email = emailInput ? emailInput.value.trim() : '';
@@ -362,7 +476,7 @@ class AdmisionController {
         console.log('📋 Iniciando validación...');
         this.view.limpiarValidaciones();
 
-        const emailValido = this.validarEmailParaEnvio();
+       const emailValido = this.view.validarEmailParaEnvio();
         const requeridosValidos = this.validarCamposRequeridos();
         const posgradoValido = this.validarSelectPosgrado();
         const periodoValido = this.validarPeriodo();
@@ -406,116 +520,116 @@ class AdmisionController {
         }
     }
 
-    async enviarDatos() {
-
+   async enviarDatos(btn = null) {
+    try {
+        console.log('========================================');
+        console.log('🔍 INICIANDO ENVÍO DE DATOS');
+        console.log('========================================');
         
-        try {
-            // 🔥 DEPURACIÓN EXTREMA
-            console.log('========================================');
-            console.log('🔍 INICIANDO ENVÍO DE DATOS');
-            console.log('========================================');
-            
-            // Verificar el select de nacionalidad extranjera
-            const selectExtranjera = document.getElementById('nacionalidadExtranjera');
-            if (selectExtranjera) {
-                console.log('📌 SELECT EXTRANJERA:');
-                console.log('  - value:', selectExtranjera.value);
-                console.log('  - selectedIndex:', selectExtranjera.selectedIndex);
-                console.log('  - text:', selectExtranjera.options[selectExtranjera.selectedIndex]?.text);
-                console.log('  - está visible:', selectExtranjera.style.display !== 'none');
-            }
-            
-            // Verificar el radio de nacionalidad
-            const radioNacionalidad = document.querySelector('input[name="nacionalidad"]:checked');
-            console.log('📌 RADIO NACIONALIDAD:');
-            console.log('  - value:', radioNacionalidad?.value);
-
-            if (!this.validarEmailParaEnvio()) {
-                const emailInput = document.getElementById('email');
-                if (emailInput) {
-                    emailInput.focus();
-                    emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-                this.view.mostrarBanner('error');
-                return;
-            }
-
-            const btn = document.getElementById('confirmarEnvio');
-            const loadingOverlay = document.getElementById('loadingOverlay');
-            
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = '⏳ Enviando...';
-            }
-            
-            if (loadingOverlay) {
-                loadingOverlay.classList.add('active');
-            }
-
-            const datos = this.model.mapearDatosFormulario(this.view.form);
-            
-            // 🔥 MOSTRAR LOS DATOS COMPLETOS
-            console.log('📤 DATOS COMPLETOS A ENVIAR:');
-            console.log(JSON.stringify(datos, null, 2));
-            console.log('📌 NACIONALIDAD EXTRANJERA ID:', datos.nacionalidadExtranjeraId);
-            console.log('📌 NACIONALIDAD EXTRANJERA NOMBRE:', datos.nacionalidadExtranjera);
-            console.log('========================================');
-
-            const response = await fetch('guardar_aspirante.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(datos)
-            });
-
-            if (!response.ok) {
-                const text = await response.text();
-                console.error('❌ Error del servidor:', text.substring(0, 200));
-                throw new Error('Error del servidor (status: ' + response.status + ')');
-            }
-
-            const resultado = await response.json();
-            console.log('📦 Respuesta:', resultado);
-
-            if (loadingOverlay) {
-                loadingOverlay.classList.remove('active');
-            }
-
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = 'Confirmar envío';
-            }
-
-            if (resultado.success) {
-                this.view.mostrarBanner('exito');
-                alert(`✅ ¡Solicitud enviada con éxito!\nID de registro: ${resultado.idAspirante || 'N/A'}`);
-                this.view.form.reset();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                this.view.mostrarBanner('error');
-                alert('❌ Error: ' + (resultado.error || 'Error desconocido'));
-            }
-            
-        } catch (error) {
-            console.error('❌ Error al enviar:', error);
-            
-            const loadingOverlay = document.getElementById('loadingOverlay');
-            if (loadingOverlay) {
-                loadingOverlay.classList.remove('active');
-            }
-            
-            const btn = document.getElementById('confirmarEnvio');
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = 'Confirmar envío';
-            }
-            
-            this.view.mostrarBanner('error');
-            alert('❌ Error: ' + error.message);
+        // Si no se pasó el botón, buscarlo
+        if (!btn) {
+            btn = document.getElementById('confirmarEnvio');
         }
+        
+        // Verificar el select de nacionalidad extranjera
+        const selectExtranjera = document.getElementById('nacionalidadExtranjera');
+        if (selectExtranjera) {
+            console.log('📌 SELECT EXTRANJERA:');
+            console.log('  - value:', selectExtranjera.value);
+            console.log('  - selectedIndex:', selectExtranjera.selectedIndex);
+            console.log('  - text:', selectExtranjera.options[selectExtranjera.selectedIndex]?.text);
+            console.log('  - está visible:', selectExtranjera.style.display !== 'none');
+        }
+        
+        // Verificar el radio de nacionalidad
+        const radioNacionalidad = document.querySelector('input[name="nacionalidad"]:checked');
+        console.log('📌 RADIO NACIONALIDAD:');
+        console.log('  - value:', radioNacionalidad?.value);
+
+        if (!this.view.validarEmailParaEnvio()) {
+            const emailInput = document.getElementById('email');
+            if (emailInput) {
+                emailInput.focus();
+                emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            this.view.mostrarBanner('error');
+            // Reactivar el botón
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Confirmar envío';
+            }
+            return;
+        }
+
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        if (loadingOverlay) {
+            loadingOverlay.classList.add('active');
+        }
+
+        const datos = this.model.mapearDatosFormulario(this.view.form);
+        
+        console.log('📤 DATOS COMPLETOS A ENVIAR:');
+        console.log(JSON.stringify(datos, null, 2));
+        console.log('📌 NACIONALIDAD EXTRANJERA ID:', datos.nacionalidadExtranjeraId);
+        console.log('📌 NACIONALIDAD EXTRANJERA NOMBRE:', datos.nacionalidadExtranjera);
+        console.log('========================================');
+
+        const response = await fetch('guardar_aspirante.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        if (!response.ok) {
+            const text = await response.text();
+            console.error('❌ Error del servidor:', text.substring(0, 200));
+            throw new Error('Error del servidor (status: ' + response.status + ')');
+        }
+
+        const resultado = await response.json();
+        console.log('📦 Respuesta:', resultado);
+
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('active');
+        }
+
+        // Reactivar el botón SIEMPRE al final
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Confirmar envío';
+        }
+
+        if (resultado.success) {
+            this.view.mostrarBanner('exito');
+            alert(`✅ ¡Solicitud enviada con éxito!\nID de registro: ${resultado.idAspirante || 'N/A'}`);
+            this.view.form.reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            this.view.mostrarBanner('error');
+            alert('❌ Error: ' + (resultado.error || 'Error desconocido'));
+        }
+        
+    } catch (error) {
+        console.error('❌ Error al enviar:', error);
+        
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('active');
+        }
+        
+        // Reactivar el botón en caso de error
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Confirmar envío';
+        }
+        
+        this.view.mostrarBanner('error');
+        alert('❌ Error: ' + error.message);
     }
+}
 }
 
 // ==========================================
@@ -542,7 +656,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.view = view;
         
         console.log('✅ Aplicación inicializada correctamente');
-        console.log('📌 MÉXICO = ID 1, MEXICANA = ID 1');
+        console.log('📌 MÉXICO = ID 120, MEXICANA = ID 120');
     } catch (error) {
         console.error('❌ Error al inicializar:', error);
     }

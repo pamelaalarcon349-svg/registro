@@ -139,11 +139,13 @@ class AdmisionView {
 
         return { periodos: [], formasEvaluacion: [] };
     }
+    
 
     // ==========================================
     // INICIALIZAR EVENTOS
     // ==========================================
     inicializarEventos() {
+        
         // Eventos de posgrado
         this.radiosPosgrado.forEach(radio => {
             radio.addEventListener('change', (e) => {
@@ -235,7 +237,7 @@ class AdmisionView {
             });
         });
 
-        // Email
+    // Email - Validación en tiempo real
         if (this.emailInput) {
             this.emailInput.addEventListener('input', () => {
                 this.validarEmailTiempoReal();
@@ -249,7 +251,11 @@ class AdmisionView {
                 }, 100);
             });
         }
-
+    // CURP - Validación en tiempo real
+        if (this.inputCurp) {
+            this.inputCurp.addEventListener('input', () => {
+                this.validarCURPTiempoReal();
+            });}
         // Botones
         if (this.btnEnviarModal) {
             this.btnEnviarModal.addEventListener('click', () => {
@@ -257,11 +263,13 @@ class AdmisionView {
             });
         }
 
-        if (this.btnConfirmarEnvio) {
-            this.btnConfirmarEnvio.addEventListener('click', () => {
-                this.confirmarEnvio();
-            });
-        }
+//  ELIMINAR ESTE EVENTO - Ya lo maneja Controller
+// if (this.btnConfirmarEnvio) {
+//     this.btnConfirmarEnvio.addEventListener('click', () => {
+//         this.confirmarEnvio();
+//     });
+// }
+        
 
         // Cargar datos
         this.cargarNacionalidadesExtranjeras();
@@ -274,475 +282,196 @@ class AdmisionView {
 
   // views/View.js - SOLO LA PARTE DE NACIONALIDADES
 
-// views/View.js - SOLO ESTE MÉTODO
-
-cargarNacionalidadesExtranjeras() {
+// ==========================================
+// CARGAR NACIONALIDADES EXTRANJERAS
+// ==========================================
+async cargarNacionalidadesExtranjeras() {
     const select = document.getElementById('nacionalidadExtranjera');
     if (!select) {
-        console.error('❌ No se encontró el select de nacionalidad extranjera');
+        console.error('❌ No se encontró el select');
         return;
     }
 
-    console.log('🔍 Cargando nacionalidades extranjeras...');
+    console.log('🔍 Cargando nacionalidades...');
 
-    
-    const nacionalidades = [
-        { id: 2, nombre: 'AFGANO', pais: 'AFGANISTÁN' },
-        { id: 3, nombre: 'ALBANÉS', pais: 'ALBANIA' },
-        { id: 4, nombre: 'ALEMÁN', pais: 'ALEMANIA' },
-        { id: 5, nombre: 'ANDORRANO', pais: 'ANDORRA' },
-        { id: 6, nombre: 'ANGOLEÑO', pais: 'ANGOLA' },
-        { id: 7, nombre: 'ANTIGUANO', pais: 'ANTIGUA Y BARBUDA' },
-        { id: 8, nombre: 'SAUDÍ', pais: 'ARABIA SAUDITA' },
-        { id: 9, nombre: 'ARGELINO', pais: 'ARGELIA' },
-        { id: 10, nombre: 'ARGENTINO', pais: 'ARGENTINA' },
-        { id: 11, nombre: 'ARMENIO', pais: 'ARMENIA' },
-        { id: 12, nombre: 'AUSTRALIANO', pais: 'AUSTRALIA' },
-        { id: 13, nombre: 'AUSTRIACO', pais: 'AUSTRIA' },
-        { id: 14, nombre: 'AZERBAIYANO', pais: 'AZERBAIYÁN' },
-        { id: 15, nombre: 'BAHAMEÑO', pais: 'BAHAMAS' },
-        { id: 16, nombre: 'BANGLADESÍ', pais: 'BANGLADÉS' },
-        { id: 17, nombre: 'BARBADENSE', pais: 'BARBADOS' },
-        { id: 18, nombre: 'BAREINÍ', pais: 'BARÉIN' },
-        { id: 19, nombre: 'BELGA', pais: 'BÉLGICA' },
-        { id: 20, nombre: 'BELICEÑO', pais: 'BELICE' },
-        { id: 21, nombre: 'BENINÉS', pais: 'BENÍN' },
-        { id: 22, nombre: 'BIELORRUSO', pais: 'BIELORRUSIA' },
-        { id: 23, nombre: 'BIRMANO', pais: 'BIRMANIA' },
-        { id: 24, nombre: 'BOLIVIANO', pais: 'BOLIVIA' },
-        { id: 25, nombre: 'BOSNIOHERZEGOVINO', pais: 'BOSNIA Y HERZEGOVINA' },
-        { id: 26, nombre: 'BOTSUANO', pais: 'BOTSUANA' },
-        { id: 27, nombre: 'BRASILEÑO', pais: 'BRASIL' },
-        { id: 28, nombre: 'BRUNEANO', pais: 'BRUNÉI' },
-        { id: 29, nombre: 'BÚLGARO', pais: 'BULGARIA' },
-        { id: 30, nombre: 'BURKINÉS', pais: 'BURKINA FASO' },
-        { id: 31, nombre: 'BURUNDÉS', pais: 'BURUNDI' },
-        { id: 32, nombre: 'BUTANÉS', pais: 'BUTÁN' },
-        { id: 33, nombre: 'CABOVERDIANO', pais: 'CABO VERDE' },
-        { id: 34, nombre: 'CAMBOYANO', pais: 'CAMBOYA' },
-        { id: 35, nombre: 'CAMERUNÉS', pais: 'CAMERÚN' },
-        { id: 36, nombre: 'CANADIENSE', pais: 'CANADÁ' },
-        { id: 37, nombre: 'CHADIANO', pais: 'CHAD' },
-        { id: 38, nombre: 'CATARÍ', pais: 'CATAR' },
-        { id: 39, nombre: 'CHILENO', pais: 'CHILE' },
-        { id: 40, nombre: 'CHINO', pais: 'CHINA' },
-        { id: 41, nombre: 'CHIPRIOTA', pais: 'CHIPRE' },
-        { id: 42, nombre: 'COLOMBIANO', pais: 'COLOMBIA' },
-        { id: 43, nombre: 'COMORENSE', pais: 'COMORAS' },
-        { id: 44, nombre: 'CONGOLEÑO', pais: 'CONGO' },
-        { id: 45, nombre: 'NORCOREANO', pais: 'COREA DEL NORTE' },
-        { id: 46, nombre: 'SURCOREANO', pais: 'COREA DEL SUR' },
-        { id: 47, nombre: 'COSTAMARFILEÑO', pais: 'COSTA DE MARFIL' },
-        { id: 48, nombre: 'COSTARRICENSE', pais: 'COSTA RICA' },
-        { id: 49, nombre: 'CROATA', pais: 'CROACIA' },
-        { id: 50, nombre: 'CUBANO', pais: 'CUBA' },
-        { id: 51, nombre: 'DANÉS', pais: 'DINAMARCA' },
-        { id: 52, nombre: 'DOMINIQUÉS', pais: 'DOMINICA' },
-        { id: 53, nombre: 'ECUATORIANO', pais: 'ECUADOR' },
-        { id: 54, nombre: 'EGIPCIO', pais: 'EGIPTO' },
-        { id: 55, nombre: 'SALVADOREÑO', pais: 'EL SALVADOR' },
-        { id: 56, nombre: 'EMIRATÍ', pais: 'EMIRATOS ÁRABES UNIDOS' },
-        { id: 57, nombre: 'ERITREO', pais: 'ERITREA' },
-        { id: 58, nombre: 'ESLOVACO', pais: 'ESLOVAQUIA' },
-        { id: 59, nombre: 'ESLOVENO', pais: 'ESLOVENIA' },
-        { id: 60, nombre: 'ESPAÑOL', pais: 'ESPAÑA' },
-        { id: 61, nombre: 'ESTADOUNIDENSE', pais: 'ESTADOS UNIDOS' },
-        { id: 62, nombre: 'ESTONIO', pais: 'ESTONIA' },
-        { id: 63, nombre: 'ESUATINÍ', pais: 'ESUATINI' },
-        { id: 64, nombre: 'ETÍOPE', pais: 'ETIOPÍA' },
-        { id: 65, nombre: 'FILIPINO', pais: 'FILIPINAS' },
-        { id: 66, nombre: 'FINLANDÉS', pais: 'FINLANDIA' },
-        { id: 67, nombre: 'FIYIANO', pais: 'FIYI' },
-        { id: 68, nombre: 'FRANCÉS', pais: 'FRANCIA' },
-        { id: 69, nombre: 'GABONÉS', pais: 'GABÓN' },
-        { id: 70, nombre: 'GAMBIANO', pais: 'GAMBIA' },
-        { id: 71, nombre: 'GEORGIANO', pais: 'GEORGIA' },
-        { id: 72, nombre: 'GHANÉS', pais: 'GHANA' },
-        { id: 73, nombre: 'GRANADINO', pais: 'GRANADA' },
-        { id: 74, nombre: 'GRIEGO', pais: 'GRECIA' },
-        { id: 75, nombre: 'GUATEMALTECO', pais: 'GUATEMALA' },
-        { id: 76, nombre: 'GUINEANO', pais: 'GUINEA' },
-        { id: 77, nombre: 'ECUATOGUINEANO', pais: 'GUINEA ECUATORIAL' },
-        { id: 78, nombre: 'GUYANÉS', pais: 'GUYANA' },
-        { id: 79, nombre: 'HAITIANO', pais: 'HAITÍ' },
-        { id: 80, nombre: 'HONDUREÑO', pais: 'HONDURAS' },
-        { id: 81, nombre: 'HÚNGARO', pais: 'HUNGRÍA' },
-        { id: 82, nombre: 'INDIO', pais: 'INDIA' },
-        { id: 83, nombre: 'INDONESIO', pais: 'INDONESIA' },
-        { id: 84, nombre: 'IRAQUÍ', pais: 'IRAK' },
-        { id: 85, nombre: 'IRANÍ', pais: 'IRÁN' },
-        { id: 86, nombre: 'IRLANDÉS', pais: 'IRLANDA' },
-        { id: 87, nombre: 'ISLANDÉS', pais: 'ISLANDIA' },
-        { id: 88, nombre: 'MARSHALÉS', pais: 'ISLAS MARSHALL' },
-        { id: 89, nombre: 'SALOMONENSE', pais: 'ISLAS SALOMÓN' },
-        { id: 90, nombre: 'ISRAELÍ', pais: 'ISRAEL' },
-        { id: 91, nombre: 'ITALIANO', pais: 'ITALIA' },
-        { id: 92, nombre: 'JAMAICANO', pais: 'JAMAICA' },
-        { id: 93, nombre: 'JAPONÉS', pais: 'JAPÓN' },
-        { id: 94, nombre: 'JORDANO', pais: 'JORDANIA' },
-        { id: 95, nombre: 'KAZAJO', pais: 'KAZAJISTÁN' },
-        { id: 96, nombre: 'KENIANO', pais: 'KENIA' },
-        { id: 97, nombre: 'KIRGUÍS', pais: 'KIRGUISTÁN' },
-        { id: 98, nombre: 'KIRIBATIANO', pais: 'KIRIBATI' },
-        { id: 99, nombre: 'KOSOVAR', pais: 'KOSOVO' },
-        { id: 100, nombre: 'KUWAITÍ', pais: 'KUWAIT' },
-        { id: 101, nombre: 'LAOSIANO', pais: 'LAOS' },
-        { id: 102, nombre: 'LESOTENSE', pais: 'LESOTO' },
-        { id: 103, nombre: 'LETÓN', pais: 'LETONIA' },
-        { id: 104, nombre: 'LIBANÉS', pais: 'LÍBANO' },
-        { id: 105, nombre: 'LIBERIANO', pais: 'LIBERIA' },
-        { id: 106, nombre: 'LIBIO', pais: 'LIBIA' },
-        { id: 107, nombre: 'LIECHTENSTEINIANO', pais: 'LIECHTENSTEIN' },
-        { id: 108, nombre: 'LITUANO', pais: 'LITUANIA' },
-        { id: 109, nombre: 'LUXEMBURGUÉS', pais: 'LUXEMBURGO' },
-        { id: 110, nombre: 'MACEDONIO', pais: 'MACEDONIA DEL NORTE' },
-        { id: 111, nombre: 'MALGACHE', pais: 'MADAGASCAR' },
-        { id: 112, nombre: 'MALASIO', pais: 'MALASIA' },
-        { id: 113, nombre: 'MALAUÍ', pais: 'MALAUI' },
-        { id: 114, nombre: 'MALDIVO', pais: 'MALDIVAS' },
-        { id: 115, nombre: 'MALÍ', pais: 'MALI' },
-        { id: 116, nombre: 'MALTÉS', pais: 'MALTA' },
-        { id: 117, nombre: 'MARROQUÍ', pais: 'MARRUECOS' },
-        { id: 118, nombre: 'MAURICIANO', pais: 'MAURICIO' },
-        { id: 119, nombre: 'MAURITANO', pais: 'MAURITANIA' },
-        // ⚠️ ID 120 es MÉXICO - NO INCLUIR AQUÍ
-        { id: 121, nombre: 'MICRONESIO', pais: 'MICRONESIA' },
-        { id: 122, nombre: 'MOLDAVO', pais: 'MOLDAVIA' },
-        { id: 123, nombre: 'MONEGASCO', pais: 'MÓNACO' },
-        { id: 124, nombre: 'MONGOL', pais: 'MONGOLIA' },
-        { id: 125, nombre: 'MONTENEGRINO', pais: 'MONTENEGRO' },
-        { id: 126, nombre: 'MOZAMBIQUEÑO', pais: 'MOZAMBIQUE' },
-        { id: 127, nombre: 'NAMIBIO', pais: 'NAMIBIA' },
-        { id: 128, nombre: 'NAURUANO', pais: 'NAURU' },
-        { id: 129, nombre: 'NEPALÉS', pais: 'NEPAL' },
-        { id: 130, nombre: 'NICARAGÜENSE', pais: 'NICARAGUA' },
-        { id: 131, nombre: 'NIGERINO', pais: 'NÍGER' },
-        { id: 132, nombre: 'NIGERIANO', pais: 'NIGERIA' },
-        { id: 133, nombre: 'NORUEGO', pais: 'NORUEGA' },
-        { id: 134, nombre: 'NEOZELANDÉS', pais: 'NUEVA ZELANDA' },
-        { id: 135, nombre: 'OMANÍ', pais: 'OMÁN' },
-        { id: 136, nombre: 'NEERLANDÉS', pais: 'PAÍSES BAJOS' },
-        { id: 137, nombre: 'PAKISTANÍ', pais: 'PAKISTÁN' },
-        { id: 138, nombre: 'PALAUANO', pais: 'PALAOS' },
-        { id: 139, nombre: 'PALESTINO', pais: 'PALESTINA' },
-        { id: 140, nombre: 'PANAMEÑO', pais: 'PANAMÁ' },
-        { id: 141, nombre: 'PAPÚ', pais: 'PAPÚA NUEVA GUINEA' },
-        { id: 142, nombre: 'PARAGUAYO', pais: 'PARAGUAY' },
-        { id: 143, nombre: 'PERUANO', pais: 'PERÚ' },
-        { id: 144, nombre: 'POLACO', pais: 'POLONIA' },
-        { id: 145, nombre: 'PORTUGUÉS', pais: 'PORTUGAL' },
-        { id: 146, nombre: 'PUERTORRIQUEÑO', pais: 'PUERTO RICO' },
-        { id: 147, nombre: 'BRITÁNICO', pais: 'REINO UNIDO' },
-        { id: 148, nombre: 'CENTROAFRICANO', pais: 'REPÚBLICA CENTROAFRICANA' },
-        { id: 149, nombre: 'CHECO', pais: 'REPÚBLICA CHECA' },
-        { id: 150, nombre: 'CONGOLEÑO', pais: 'REPÚBLICA DEMOCRÁTICA DEL CONGO' },
-        { id: 151, nombre: 'DOMINICANO', pais: 'REPÚBLICA DOMINICANA' },
-        { id: 152, nombre: 'RUANDÉS', pais: 'RUANDA' },
-        { id: 153, nombre: 'RUMANO', pais: 'RUMANÍA' },
-        { id: 154, nombre: 'RUSO', pais: 'RUSIA' },
-        { id: 155, nombre: 'SAMOANO', pais: 'SAMOA' },
-        { id: 156, nombre: 'SANCRISTOBALEÑO', pais: 'SAN CRISTÓBAL Y NIEVES' },
-        { id: 157, nombre: 'SANMARINENSE', pais: 'SAN MARINO' },
-        { id: 158, nombre: 'SANVICENTINO', pais: 'SAN VICENTE Y LAS GRANADINAS' },
-        { id: 159, nombre: 'SANTALUCENSE', pais: 'SANTA LUCÍA' },
-        { id: 160, nombre: 'SANTOMENSE', pais: 'SANTO TOMÉ Y PRÍNCIPE' },
-        { id: 161, nombre: 'SENEGALÉS', pais: 'SENEGAL' },
-        { id: 162, nombre: 'SERBIO', pais: 'SERBIA' },
-        { id: 163, nombre: 'SEYCHELLENSE', pais: 'SEYCHELLES' },
-        { id: 164, nombre: 'SIERRALEONÉS', pais: 'SIERRA LEONA' },
-        { id: 165, nombre: 'SINGAPURENSE', pais: 'SINGAPUR' },
-        { id: 166, nombre: 'SIRIO', pais: 'SIRIA' },
-        { id: 167, nombre: 'SOMALÍ', pais: 'SOMALIA' },
-        { id: 168, nombre: 'ESRILANQUÉS', pais: 'SRI LANKA' },
-        { id: 169, nombre: 'SUDAFRICANO', pais: 'SUDÁFRICA' },
-        { id: 170, nombre: 'SUDANÉS', pais: 'SUDÁN' },
-        { id: 171, nombre: 'SURSUDANÉS', pais: 'SUDÁN DEL SUR' },
-        { id: 172, nombre: 'SUECO', pais: 'SUECIA' },
-        { id: 173, nombre: 'SUIZO', pais: 'SUIZA' },
-        { id: 174, nombre: 'SURINAMÉS', pais: 'SURINAM' },
-        { id: 175, nombre: 'TAILANDÉS', pais: 'TAILANDIA' },
-        { id: 176, nombre: 'TAIWANÉS', pais: 'TAIWÁN' },
-        { id: 177, nombre: 'TAYIKO', pais: 'TAYIKISTÁN' },
-        { id: 178, nombre: 'TANZANO', pais: 'TANZANIA' },
-        { id: 179, nombre: 'TIMORENSE', pais: 'TIMOR ORIENTAL' },
-        { id: 180, nombre: 'TOGOLÉS', pais: 'TOGO' },
-        { id: 181, nombre: 'TONGANO', pais: 'TONGA' },
-        { id: 182, nombre: 'TRINITENSE', pais: 'TRINIDAD Y TOBAGO' },
-        { id: 183, nombre: 'TUNECINO', pais: 'TÚNEZ' },
-        { id: 184, nombre: 'TURCOMANO', pais: 'TURKMENISTÁN' },
-        { id: 185, nombre: 'TURCO', pais: 'TURQUÍA' },
-        { id: 186, nombre: 'TUVALUANO', pais: 'TUVALU' },
-        { id: 187, nombre: 'UCRANIANO', pais: 'UCRANIA' },
-        { id: 188, nombre: 'UGANDÉS', pais: 'UGANDA' },
-        { id: 189, nombre: 'URUGUAYO', pais: 'URUGUAY' },
-        { id: 190, nombre: 'UZBEKO', pais: 'UZBEKISTÁN' },
-        { id: 191, nombre: 'VANUATUENSE', pais: 'VANUATU' },
-        { id: 192, nombre: 'VATICANO', pais: 'VATICANO' },
-        { id: 193, nombre: 'VENEZOLANO', pais: 'VENEZUELA' },
-        { id: 194, nombre: 'VIETNAMITA', pais: 'VIETNAM' },
-        { id: 195, nombre: 'YEMENÍ', pais: 'YEMEN' },
-        { id: 196, nombre: 'YIBUTIANO', pais: 'YIBUTI' },
-        { id: 197, nombre: 'ZAMBIANO', pais: 'ZAMBIA' },
-        { id: 198, nombre: 'ZIMBABUENSE', pais: 'ZIMBABUE' }
-    ];
-    
-    // Filtrar para excluir México (ID 1 o 120)
-    const filtradas = nacionalidades.filter(item => item.id !== 1 && item.id !== 120);
-    
-    // 🔥 LIMPIAR EL SELECT
-    select.innerHTML = '';
-    
-    // 🔥 AGREGAR LA OPCIÓN POR DEFECTO
-    const defaultOption = document.createElement('option');
-    defaultOption.value = '';
-    defaultOption.textContent = 'SELECCIONA';
-    defaultOption.disabled = true;
-    defaultOption.selected = true;
-    select.appendChild(defaultOption);
-    
-    // 🔥 AGREGAR LAS OPCIONES CON EL PAÍS
-    filtradas.forEach(item => {
-        const option = document.createElement('option');
-        option.value = item.id;  // ← EL ID REAL
-        option.textContent = `${item.nombre} (${item.pais})`;  // ← "ALEMÁN (ALEMANIA)"
-        select.appendChild(option);
-    });
+    try {
+        const response = await fetch('api/nacionalidades.php');
+        const resultado = await response.json();
 
-    // 🔥 DEPURACIÓN
-    console.log('✅ Nacionalidades extranjeras cargadas:');
-    console.log('  Total de opciones:', select.options.length);
+        if (!resultado.success) {
+            console.error('❌ Error:', resultado.error);
+            select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+            return;
+        }
 
-    // 🔥 INICIALIZAR SELECT2
-    this.inicializarSelect2Nacionalidad(select);
-}
-    // ==========================================
-    // CARGAR PAÍSES
-    // ==========================================
-    cargarPaises() {
-        const select = document.getElementById('pais');
-        if (!select) return;
+        select.innerHTML = '';
 
-        // Lista de países con sus IDs (México = 1)
-        const paises = [
-            { id: 1, nombre: 'MÉXICO', gentilicio: 'MEXICANO' },
-            { id: 2, nombre: 'AFGANISTÁN', gentilicio: 'AFGANO' },
-            { id: 3, nombre: 'ALBANIA', gentilicio: 'ALBANÉS' },
-            { id: 4, nombre: 'ALEMANIA', gentilicio: 'ALEMÁN' },
-            { id: 5, nombre: 'ANDORRA', gentilicio: 'ANDORRANO' },
-            { id: 6, nombre: 'ANGOLA', gentilicio: 'ANGOLEÑO' },
-            { id: 7, nombre: 'ANTIGUA Y BARBUDA', gentilicio: 'ANTIGUANO' },
-            { id: 8, nombre: 'ARABIA SAUDITA', gentilicio: 'SAUDÍ' },
-            { id: 9, nombre: 'ARGELIA', gentilicio: 'ARGELINO' },
-            { id: 10, nombre: 'ARGENTINA', gentilicio: 'ARGENTINO' },
-            { id: 11, nombre: 'ARMENIA', gentilicio: 'ARMENIO' },
-            { id: 12, nombre: 'AUSTRALIA', gentilicio: 'AUSTRALIANO' },
-            { id: 13, nombre: 'AUSTRIA', gentilicio: 'AUSTRIACO' },
-            { id: 14, nombre: 'AZERBAIYÁN', gentilicio: 'AZERBAIYANO' },
-            { id: 15, nombre: 'BAHAMAS', gentilicio: 'BAHAMEÑO' },
-            { id: 16, nombre: 'BANGLADÉS', gentilicio: 'BANGLADESÍ' },
-            { id: 17, nombre: 'BARBADOS', gentilicio: 'BARBADENSE' },
-            { id: 18, nombre: 'BARÉIN', gentilicio: 'BAREINÍ' },
-            { id: 19, nombre: 'BÉLGICA', gentilicio: 'BELGA' },
-            { id: 20, nombre: 'BELICE', gentilicio: 'BELICEÑO' },
-            { id: 21, nombre: 'BENÍN', gentilicio: 'BENINÉS' },
-            { id: 22, nombre: 'BIELORRUSIA', gentilicio: 'BIELORRUSO' },
-            { id: 23, nombre: 'BIRMANIA', gentilicio: 'BIRMANO' },
-            { id: 24, nombre: 'BOLIVIA', gentilicio: 'BOLIVIANO' },
-            { id: 25, nombre: 'BOSNIA Y HERZEGOVINA', gentilicio: 'BOSNIOHERZEGOVINO' },
-            { id: 26, nombre: 'BOTSUANA', gentilicio: 'BOTSUANO' },
-            { id: 27, nombre: 'BRASIL', gentilicio: 'BRASILEÑO' },
-            { id: 28, nombre: 'BRUNÉI', gentilicio: 'BRUNEANO' },
-            { id: 29, nombre: 'BULGARIA', gentilicio: 'BÚLGARO' },
-            { id: 30, nombre: 'BURKINA FASO', gentilicio: 'BURKINÉS' },
-            { id: 31, nombre: 'BURUNDI', gentilicio: 'BURUNDÉS' },
-            { id: 32, nombre: 'BUTÁN', gentilicio: 'BUTANÉS' },
-            { id: 33, nombre: 'CABO VERDE', gentilicio: 'CABOVERDIANO' },
-            { id: 34, nombre: 'CAMBOYA', gentilicio: 'CAMBOYANO' },
-            { id: 35, nombre: 'CAMERÚN', gentilicio: 'CAMERUNÉS' },
-            { id: 36, nombre: 'CANADÁ', gentilicio: 'CANADIENSE' },
-            { id: 37, nombre: 'CHAD', gentilicio: 'CHADIANO' },
-            { id: 38, nombre: 'CATAR', gentilicio: 'CATARÍ' },
-            { id: 39, nombre: 'CHILE', gentilicio: 'CHILENO' },
-            { id: 40, nombre: 'CHINA', gentilicio: 'CHINO' },
-            { id: 41, nombre: 'CHIPRE', gentilicio: 'CHIPRIOTA' },
-            { id: 42, nombre: 'COLOMBIA', gentilicio: 'COLOMBIANO' },
-            { id: 43, nombre: 'COMORAS', gentilicio: 'COMORENSE' },
-            { id: 44, nombre: 'CONGO', gentilicio: 'CONGOLEÑO' },
-            { id: 45, nombre: 'COREA DEL NORTE', gentilicio: 'NORCOREANO' },
-            { id: 46, nombre: 'COREA DEL SUR', gentilicio: 'SURCOREANO' },
-            { id: 47, nombre: 'COSTA DE MARFIL', gentilicio: 'COSTAMARFILEÑO' },
-            { id: 48, nombre: 'COSTA RICA', gentilicio: 'COSTARRICENSE' },
-            { id: 49, nombre: 'CROACIA', gentilicio: 'CROATA' },
-            { id: 50, nombre: 'CUBA', gentilicio: 'CUBANO' },
-            { id: 51, nombre: 'DINAMARCA', gentilicio: 'DANÉS' },
-            { id: 52, nombre: 'DOMINICA', gentilicio: 'DOMINIQUÉS' },
-            { id: 53, nombre: 'ECUADOR', gentilicio: 'ECUATORIANO' },
-            { id: 54, nombre: 'EGIPTO', gentilicio: 'EGIPCIO' },
-            { id: 55, nombre: 'EL SALVADOR', gentilicio: 'SALVADOREÑO' },
-            { id: 56, nombre: 'EMIRATOS ÁRABES UNIDOS', gentilicio: 'EMIRATÍ' },
-            { id: 57, nombre: 'ERITREA', gentilicio: 'ERITREO' },
-            { id: 58, nombre: 'ESLOVAQUIA', gentilicio: 'ESLOVACO' },
-            { id: 59, nombre: 'ESLOVENIA', gentilicio: 'ESLOVENO' },
-            { id: 60, nombre: 'ESPAÑA', gentilicio: 'ESPAÑOL' },
-            { id: 61, nombre: 'ESTADOS UNIDOS', gentilicio: 'ESTADOUNIDENSE' },
-            { id: 62, nombre: 'ESTONIA', gentilicio: 'ESTONIO' },
-            { id: 63, nombre: 'ESUATINI', gentilicio: 'ESUATINÍ' },
-            { id: 64, nombre: 'ETIOPÍA', gentilicio: 'ETÍOPE' },
-            { id: 65, nombre: 'FILIPINAS', gentilicio: 'FILIPINO' },
-            { id: 66, nombre: 'FINLANDIA', gentilicio: 'FINLANDÉS' },
-            { id: 67, nombre: 'FIYI', gentilicio: 'FIYIANO' },
-            { id: 68, nombre: 'FRANCIA', gentilicio: 'FRANCÉS' },
-            { id: 69, nombre: 'GABÓN', gentilicio: 'GABONÉS' },
-            { id: 70, nombre: 'GAMBIA', gentilicio: 'GAMBIANO' },
-            { id: 71, nombre: 'GEORGIA', gentilicio: 'GEORGIANO' },
-            { id: 72, nombre: 'GHANA', gentilicio: 'GHANÉS' },
-            { id: 73, nombre: 'GRANADA', gentilicio: 'GRANADINO' },
-            { id: 74, nombre: 'GRECIA', gentilicio: 'GRIEGO' },
-            { id: 75, nombre: 'GUATEMALA', gentilicio: 'GUATEMALTECO' },
-            { id: 76, nombre: 'GUINEA', gentilicio: 'GUINEANO' },
-            { id: 77, nombre: 'GUINEA ECUATORIAL', gentilicio: 'ECUATOGUINEANO' },
-            { id: 78, nombre: 'GUYANA', gentilicio: 'GUYANÉS' },
-            { id: 79, nombre: 'HAITÍ', gentilicio: 'HAITIANO' },
-            { id: 80, nombre: 'HONDURAS', gentilicio: 'HONDUREÑO' },
-            { id: 81, nombre: 'HUNGRÍA', gentilicio: 'HÚNGARO' },
-            { id: 82, nombre: 'INDIA', gentilicio: 'INDIO' },
-            { id: 83, nombre: 'INDONESIA', gentilicio: 'INDONESIO' },
-            { id: 84, nombre: 'IRAK', gentilicio: 'IRAQUÍ' },
-            { id: 85, nombre: 'IRÁN', gentilicio: 'IRANÍ' },
-            { id: 86, nombre: 'IRLANDA', gentilicio: 'IRLANDÉS' },
-            { id: 87, nombre: 'ISLANDIA', gentilicio: 'ISLANDÉS' },
-            { id: 88, nombre: 'ISLAS MARSHALL', gentilicio: 'MARSHALÉS' },
-            { id: 89, nombre: 'ISLAS SALOMÓN', gentilicio: 'SALOMONENSE' },
-            { id: 90, nombre: 'ISRAEL', gentilicio: 'ISRAELÍ' },
-            { id: 91, nombre: 'ITALIA', gentilicio: 'ITALIANO' },
-            { id: 92, nombre: 'JAMAICA', gentilicio: 'JAMAICANO' },
-            { id: 93, nombre: 'JAPÓN', gentilicio: 'JAPONÉS' },
-            { id: 94, nombre: 'JORDANIA', gentilicio: 'JORDANO' },
-            { id: 95, nombre: 'KAZAJISTÁN', gentilicio: 'KAZAJO' },
-            { id: 96, nombre: 'KENIA', gentilicio: 'KENIANO' },
-            { id: 97, nombre: 'KIRGUISTÁN', gentilicio: 'KIRGUÍS' },
-            { id: 98, nombre: 'KIRIBATI', gentilicio: 'KIRIBATIANO' },
-            { id: 99, nombre: 'KOSOVO', gentilicio: 'KOSOVAR' },
-            { id: 100, nombre: 'KUWAIT', gentilicio: 'KUWAITÍ' },
-            { id: 101, nombre: 'LAOS', gentilicio: 'LAOSIANO' },
-            { id: 102, nombre: 'LESOTO', gentilicio: 'LESOTENSE' },
-            { id: 103, nombre: 'LETONIA', gentilicio: 'LETÓN' },
-            { id: 104, nombre: 'LÍBANO', gentilicio: 'LIBANÉS' },
-            { id: 105, nombre: 'LIBERIA', gentilicio: 'LIBERIANO' },
-            { id: 106, nombre: 'LIBIA', gentilicio: 'LIBIO' },
-            { id: 107, nombre: 'LIECHTENSTEIN', gentilicio: 'LIECHTENSTEINIANO' },
-            { id: 108, nombre: 'LITUANIA', gentilicio: 'LITUANO' },
-            { id: 109, nombre: 'LUXEMBURGO', gentilicio: 'LUXEMBURGUÉS' },
-            { id: 110, nombre: 'MACEDONIA DEL NORTE', gentilicio: 'MACEDONIO' },
-            { id: 111, nombre: 'MADAGASCAR', gentilicio: 'MALGACHE' },
-            { id: 112, nombre: 'MALASIA', gentilicio: 'MALASIO' },
-            { id: 113, nombre: 'MALAUI', gentilicio: 'MALAUÍ' },
-            { id: 114, nombre: 'MALDIVAS', gentilicio: 'MALDIVO' },
-            { id: 115, nombre: 'MALI', gentilicio: 'MALÍ' },
-            { id: 116, nombre: 'MALTA', gentilicio: 'MALTÉS' },
-            { id: 117, nombre: 'MARRUECOS', gentilicio: 'MARROQUÍ' },
-            { id: 118, nombre: 'MAURICIO', gentilicio: 'MAURICIANO' },
-            { id: 119, nombre: 'MAURITANIA', gentilicio: 'MAURITANO' },
-            // ⚠️ ID 120 es MÉXICO en la tabla original, pero nosotros usamos 1
-            { id: 121, nombre: 'MICRONESIA', gentilicio: 'MICRONESIO' },
-            { id: 122, nombre: 'MOLDAVIA', gentilicio: 'MOLDAVO' },
-            { id: 123, nombre: 'MÓNACO', gentilicio: 'MONEGASCO' },
-            { id: 124, nombre: 'MONGOLIA', gentilicio: 'MONGOL' },
-            { id: 125, nombre: 'MONTENEGRO', gentilicio: 'MONTENEGRINO' },
-            { id: 126, nombre: 'MOZAMBIQUE', gentilicio: 'MOZAMBIQUEÑO' },
-            { id: 127, nombre: 'NAMIBIA', gentilicio: 'NAMIBIO' },
-            { id: 128, nombre: 'NAURU', gentilicio: 'NAURUANO' },
-            { id: 129, nombre: 'NEPAL', gentilicio: 'NEPALÉS' },
-            { id: 130, nombre: 'NICARAGUA', gentilicio: 'NICARAGÜENSE' },
-            { id: 131, nombre: 'NÍGER', gentilicio: 'NIGERINO' },
-            { id: 132, nombre: 'NIGERIA', gentilicio: 'NIGERIANO' },
-            { id: 133, nombre: 'NORUEGA', gentilicio: 'NORUEGO' },
-            { id: 134, nombre: 'NUEVA ZELANDA', gentilicio: 'NEOZELANDÉS' },
-            { id: 135, nombre: 'OMÁN', gentilicio: 'OMANÍ' },
-            { id: 136, nombre: 'PAÍSES BAJOS', gentilicio: 'NEERLANDÉS' },
-            { id: 137, nombre: 'PAKISTÁN', gentilicio: 'PAKISTANÍ' },
-            { id: 138, nombre: 'PALAOS', gentilicio: 'PALAUANO' },
-            { id: 139, nombre: 'PALESTINA', gentilicio: 'PALESTINO' },
-            { id: 140, nombre: 'PANAMÁ', gentilicio: 'PANAMEÑO' },
-            { id: 141, nombre: 'PAPÚA NUEVA GUINEA', gentilicio: 'PAPÚ' },
-            { id: 142, nombre: 'PARAGUAY', gentilicio: 'PARAGUAYO' },
-            { id: 143, nombre: 'PERÚ', gentilicio: 'PERUANO' },
-            { id: 144, nombre: 'POLONIA', gentilicio: 'POLACO' },
-            { id: 145, nombre: 'PORTUGAL', gentilicio: 'PORTUGUÉS' },
-            { id: 146, nombre: 'PUERTO RICO', gentilicio: 'PUERTORRIQUEÑO' },
-            { id: 147, nombre: 'REINO UNIDO', gentilicio: 'BRITÁNICO' },
-            { id: 148, nombre: 'REPÚBLICA CENTROAFRICANA', gentilicio: 'CENTROAFRICANO' },
-            { id: 149, nombre: 'REPÚBLICA CHECA', gentilicio: 'CHECO' },
-            { id: 150, nombre: 'REPÚBLICA DEMOCRÁTICA DEL CONGO', gentilicio: 'CONGOLEÑO' },
-            { id: 151, nombre: 'REPÚBLICA DOMINICANA', gentilicio: 'DOMINICANO' },
-            { id: 152, nombre: 'RUANDA', gentilicio: 'RUANDÉS' },
-            { id: 153, nombre: 'RUMANÍA', gentilicio: 'RUMANO' },
-            { id: 154, nombre: 'RUSIA', gentilicio: 'RUSO' },
-            { id: 155, nombre: 'SAMOA', gentilicio: 'SAMOANO' },
-            { id: 156, nombre: 'SAN CRISTÓBAL Y NIEVES', gentilicio: 'SANCRISTOBALEÑO' },
-            { id: 157, nombre: 'SAN MARINO', gentilicio: 'SANMARINENSE' },
-            { id: 158, nombre: 'SAN VICENTE Y LAS GRANADINAS', gentilicio: 'SANVICENTINO' },
-            { id: 159, nombre: 'SANTA LUCÍA', gentilicio: 'SANTALUCENSE' },
-            { id: 160, nombre: 'SANTO TOMÉ Y PRÍNCIPE', gentilicio: 'SANTOMENSE' },
-            { id: 161, nombre: 'SENEGAL', gentilicio: 'SENEGALÉS' },
-            { id: 162, nombre: 'SERBIA', gentilicio: 'SERBIO' },
-            { id: 163, nombre: 'SEYCHELLES', gentilicio: 'SEYCHELLENSE' },
-            { id: 164, nombre: 'SIERRA LEONA', gentilicio: 'SIERRALEONÉS' },
-            { id: 165, nombre: 'SINGAPUR', gentilicio: 'SINGAPURENSE' },
-            { id: 166, nombre: 'SIRIA', gentilicio: 'SIRIO' },
-            { id: 167, nombre: 'SOMALIA', gentilicio: 'SOMALÍ' },
-            { id: 168, nombre: 'SRI LANKA', gentilicio: 'ESRILANQUÉS' },
-            { id: 169, nombre: 'SUDÁFRICA', gentilicio: 'SUDAFRICANO' },
-            { id: 170, nombre: 'SUDÁN', gentilicio: 'SUDANÉS' },
-            { id: 171, nombre: 'SUDÁN DEL SUR', gentilicio: 'SURSUDANÉS' },
-            { id: 172, nombre: 'SUECIA', gentilicio: 'SUECO' },
-            { id: 173, nombre: 'SUIZA', gentilicio: 'SUIZO' },
-            { id: 174, nombre: 'SURINAM', gentilicio: 'SURINAMÉS' },
-            { id: 175, nombre: 'TAILANDIA', gentilicio: 'TAILANDÉS' },
-            { id: 176, nombre: 'TAIWÁN', gentilicio: 'TAIWANÉS' },
-            { id: 177, nombre: 'TAYIKISTÁN', gentilicio: 'TAYIKO' },
-            { id: 178, nombre: 'TANZANIA', gentilicio: 'TANZANO' },
-            { id: 179, nombre: 'TIMOR ORIENTAL', gentilicio: 'TIMORENSE' },
-            { id: 180, nombre: 'TOGO', gentilicio: 'TOGOLÉS' },
-            { id: 181, nombre: 'TONGA', gentilicio: 'TONGANO' },
-            { id: 182, nombre: 'TRINIDAD Y TOBAGO', gentilicio: 'TRINITENSE' },
-            { id: 183, nombre: 'TÚNEZ', gentilicio: 'TUNECINO' },
-            { id: 184, nombre: 'TURKMENISTÁN', gentilicio: 'TURCOMANO' },
-            { id: 185, nombre: 'TURQUÍA', gentilicio: 'TURCO' },
-            { id: 186, nombre: 'TUVALU', gentilicio: 'TUVALUANO' },
-            { id: 187, nombre: 'UCRANIA', gentilicio: 'UCRANIANO' },
-            { id: 188, nombre: 'UGANDA', gentilicio: 'UGANDÉS' },
-            { id: 189, nombre: 'URUGUAY', gentilicio: 'URUGUAYO' },
-            { id: 190, nombre: 'UZBEKISTÁN', gentilicio: 'UZBEKO' },
-            { id: 191, nombre: 'VANUATU', gentilicio: 'VANUATUENSE' },
-            { id: 192, nombre: 'VATICANO', gentilicio: 'VATICANO' },
-            { id: 193, nombre: 'VENEZUELA', gentilicio: 'VENEZOLANO' },
-            { id: 194, nombre: 'VIETNAM', gentilicio: 'VIETNAMITA' },
-            { id: 195, nombre: 'YEMEN', gentilicio: 'YEMENÍ' },
-            { id: 196, nombre: 'YIBUTI', gentilicio: 'YIBUTIANO' },
-            { id: 197, nombre: 'ZAMBIA', gentilicio: 'ZAMBIANO' },
-            { id: 198, nombre: 'ZIMBABUE', gentilicio: 'ZIMBABUENSE' }
-        ];
-        
-        // Limpiar el select
-        select.innerHTML = '<option value="" selected disabled>SELECCIONA</option>';
-        
-        // Agregar opciones
-        paises.forEach(item => {
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'SELECCIONA';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        select.appendChild(defaultOption);
+
+        resultado.data.forEach(item => {
             const option = document.createElement('option');
             option.value = item.id;
-            option.textContent = `${item.nombre} (${item.gentilicio})`;
+            option.textContent = `${item.nombre} (${item.pais})`;
             select.appendChild(option);
         });
 
-        console.log('✅ Países cargados:');
-        for (let i = 0; i < select.options.length; i++) {
-            console.log(`  Opción ${i}: value="${select.options[i].value}", text="${select.options[i].text}"`);
-        }
+        console.log(`✅ Nacionalidades cargadas: ${resultado.data.length}`);
 
-        this.inicializarSelect2Pais(select);
+    } catch (error) {
+        console.error('❌ Error:', error);
+        select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
     }
 
+    this.inicializarSelect2Nacionalidad(select);
+}
+
+// ==========================================
+// CARGAR PAÍSES
+// ==========================================
+async cargarPaises() {
+    const select = document.getElementById('pais');
+    if (!select) {
+        console.error('❌ No se encontró el select de países');
+        return;
+    }
+
+    console.log('🔍 Cargando países...');
+
+    try {
+        const response = await fetch('api/paises.php');
+        const resultado = await response.json();
+
+        if (!resultado.success) {
+            console.error('❌ Error:', resultado.error);
+            select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+            return;
+        }
+
+        select.innerHTML = '';
+
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'SELECCIONA';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        select.appendChild(defaultOption);
+
+        resultado.data.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.id;
+            option.textContent = `${item.nombre.toUpperCase()} (${item.gentilicio.toUpperCase()})`;
+            select.appendChild(option);
+        });
+
+        console.log(`✅ Países cargados: ${resultado.data.length}`);
+
+        // Seleccionar México (ID 120)
+        for (let i = 0; i < select.options.length; i++) {
+            if (parseInt(select.options[i].value) === 120) {
+                select.selectedIndex = i;
+                console.log('✅ México seleccionado (ID 120)');
+                break;
+            }
+        }
+
+    } catch (error) {
+        console.error('❌ Error:', error);
+        select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+    }
+
+    this.inicializarSelect2Pais(select);
+}
+   // views/View.js - Método cargarPaises MODIFICADO
+
+async cargarPaises() {
+    const select = document.getElementById('pais');
+    if (!select) {
+        console.error('❌ No se encontró el select de países');
+        return;
+    }
+
+    console.log('🔍 Cargando países desde la base de datos...');
+
+    // Mostrar loading
+    select.innerHTML = '<option value="" disabled selected>CARGANDO...</option>';
+
+    try {
+        const response = await fetch('api/paises.php');
+        const resultado = await response.json();
+
+        if (!resultado.success) {
+            console.error('❌ Error al cargar países:', resultado.error);
+            select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+            return;
+        }
+
+        // Limpiar select
+        select.innerHTML = '';
+
+        // Opción por defecto
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'SELECCIONA';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        select.appendChild(defaultOption);
+
+        // ==========================================
+        // 🔥 AGREGAR OPCIONES CON EL ID REAL
+        // ==========================================
+        resultado.data.forEach(item => {
+            const option = document.createElement('option');
+            // ✅ EL VALUE ES EL ID REAL (NO EL ÍNDICE)
+            option.value = item.id;
+            const texto = `${item.nombre.toUpperCase()} (${item.gentilicio.toUpperCase()})`;
+            option.textContent = texto;
+            
+            // Debug: ver qué ID se está asignando
+            console.log(`  📌 Opción: ID=${item.id}, País=${item.nombre}`);
+            
+            select.appendChild(option);
+        });
+
+        console.log(`✅ Países cargados: ${resultado.data.length} opciones`);
+
+        // ==========================================
+        // 🔥 SELECCIONAR MÉXICO POR DEFECTO (ID 120)
+        // ==========================================
+        let mexicoEncontrado = false;
+        for (let i = 0; i < select.options.length; i++) {
+            const valor = parseInt(select.options[i].value);
+            console.log(`  🔍 Buscando México: opción ${i} = ${valor}`);
+            if (valor === 120) {
+                select.selectedIndex = i;
+                mexicoEncontrado = true;
+                console.log(`✅ México seleccionado por defecto (ID 120) - opción ${i}`);
+                break;
+            }
+        }
+
+        if (!mexicoEncontrado) {
+            console.warn('⚠️ No se encontró México (ID 120) en la lista de países');
+            // Mostrar los IDs disponibles para depuración
+            const idsDisponibles = [];
+            for (let i = 0; i < select.options.length; i++) {
+                idsDisponibles.push(select.options[i].value);
+            }
+            console.log('IDs disponibles:', idsDisponibles);
+        }
+
+    } catch (error) {
+        console.error('❌ Error al cargar países:', error);
+        select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+    }
+
+    // Inicializar Select2
+    this.inicializarSelect2Pais(select);
+}
     // ==========================================
     // INICIALIZAR SELECT2
     // ==========================================
@@ -775,8 +504,8 @@ cargarNacionalidadesExtranjeras() {
         }
     }
 
-    // ==========================================
-    // VALIDACIÓN DE EMAIL
+      // ==========================================
+    // VALIDACIÓN DE EMAIL EN TIEMPO REAL
     // ==========================================
     validarEmailTiempoReal() {
         if (!this.emailInput) return;
@@ -1431,11 +1160,11 @@ cargarNacionalidadesExtranjeras() {
         return html;
     }
 
-    texto(valor, respaldo = 'No especificado') {
-        const texto = valor || respaldo;
-        return this.escaparHtml(String(texto).toUpperCase());
-    }
-
+ texto(valor, respaldo = 'No especificado') {
+    const texto = valor || respaldo;
+    // Cambiar toUpperCase() por toLocaleUpperCase('es-ES')
+    return this.escaparHtml(String(texto).toLocaleUpperCase('es-ES'));
+}
     escaparHtml(valor) {
         return String(valor || '')
             .replace(/&/g, '&amp;')
@@ -1513,4 +1242,4 @@ if (typeof window !== 'undefined') {
 }
 
 console.log('✅ AdmisionView cargado correctamente');
-console.log('📌 MÉXICO = ID 1, MEXICANA = ID 1');
+console.log('📌 MÉXICO = ID 120, MEXICANA = ID 120');
