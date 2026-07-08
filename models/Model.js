@@ -26,7 +26,7 @@ class AdmisionModel {
     }
 
     // ==========================================
-    // VALIDACIÓN DE CURP
+    // VALIDACIÓN DE CURP (SOLO LONGITUD)
     // ==========================================
     validarCURP(curp) {
         if (!curp || curp.trim() === '') {
@@ -36,11 +36,6 @@ class AdmisionModel {
         const curpLimpio = curp.trim().toUpperCase();
         if (curpLimpio.length !== 18) {
             return { valido: false, mensaje: 'La CURP debe tener exactamente 18 caracteres' };
-        }
-        
-        const curpRegex = /^[A-Z]{4}[0-9]{6}[A-Z]{6}[0-9]{2}$/;
-        if (!curpRegex.test(curpLimpio)) {
-            return { valido: false, mensaje: 'Formato de CURP inválido' };
         }
         
         return { valido: true, mensaje: 'CURP válida' };
@@ -55,8 +50,8 @@ class AdmisionModel {
         }
         
         const telefonoLimpio = telefono.replace(/\D/g, '');
-        if (telefonoLimpio.length < 7 || telefonoLimpio.length > 15) {
-            return { valido: false, mensaje: 'El teléfono debe tener entre 7 y 15 dígitos' };
+        if (telefonoLimpio.length < 10 || telefonoLimpio.length > 15) {
+            return { valido: false, mensaje: 'El teléfono debe tener entre 10 y 15 dígitos' };
         }
         
         return { valido: true, mensaje: 'Teléfono válido' };
@@ -79,26 +74,6 @@ class AdmisionModel {
     }
 
     // ==========================================
-    // VALIDACIÓN DE PROMEDIO
-    // ==========================================
-    validarPromedio(promedio) {
-        if (!promedio || promedio.trim() === '') {
-            return { valido: false, mensaje: 'El promedio es obligatorio' };
-        }
-        
-        const num = parseFloat(promedio);
-        if (isNaN(num)) {
-            return { valido: false, mensaje: 'Debe ser un número válido' };
-        }
-        
-        if (num < 0 || num > 10) {
-            return { valido: false, mensaje: 'El promedio debe estar entre 0 y 10' };
-        }
-        
-        return { valido: true, mensaje: 'Promedio válido' };
-    }
-
-    // ==========================================
     // VALIDACIÓN DE FECHA
     // ==========================================
     validarFecha(fecha) {
@@ -106,7 +81,6 @@ class AdmisionModel {
             return { valido: false, mensaje: 'La fecha de nacimiento es obligatoria' };
         }
         
-        // Intentar parsear la fecha (dd/mm/yyyy o yyyy-mm-dd)
         let partes;
         let dia, mes, anio;
         
@@ -135,7 +109,6 @@ class AdmisionModel {
             return { valido: false, mensaje: 'Fecha inválida' };
         }
         
-        // Verificar que no sea futura
         const hoy = new Date();
         if (fechaObj > hoy) {
             return { valido: false, mensaje: 'La fecha no puede ser futura' };
@@ -329,30 +302,35 @@ class AdmisionModel {
     mapearDatosFormulario(formulario) {
         console.log('🔍 === INICIO MAPEO DE DATOS ===');
         
-        // Obtener nacionalidad
+        // ==========================================
+        // 1. NACIONALIDAD - Usar IDs de la base de datos
+        // ==========================================
         const nacionalidad = this.obtenerRadio(formulario, 'nacionalidad') || 'Mexicana';
         let nacionalidadExtranjeraId = '';
         let nacionalidadExtranjera = '';
         
         console.log('📌 nacionalidad (radio):', nacionalidad);
         
-        // Obtener el país seleccionado
-        const selectPais = document.getElementById('pais');
-        let paisId = '';
-        if (selectPais) {
-            paisId = selectPais.value;
-            console.log('📌 País seleccionado:', paisId);
-        }
-        
-        // Si es extranjero, obtener la nacionalidad seleccionada
+        // Si es extranjero, obtener el ID y el nombre de la nacionalidad seleccionada
         if (nacionalidad === 'Otra (Extranjera)') {
             const selectExtranjera = document.getElementById('nacionalidadExtranjera');
             if (selectExtranjera) {
                 nacionalidadExtranjeraId = selectExtranjera.value;
-                nacionalidadExtranjera = selectExtranjera.options[selectExtranjera.selectedIndex]?.text || '';
+                const selectedOption = selectExtranjera.options[selectExtranjera.selectedIndex];
+                nacionalidadExtranjera = selectedOption ? selectedOption.text : '';
                 console.log('📌 Nacionalidad Extranjera ID:', nacionalidadExtranjeraId);
                 console.log('📌 Nacionalidad Extranjera Texto:', nacionalidadExtranjera);
             }
+        }
+        
+        // ==========================================
+        // 2. PAÍS - Usar ID de la base de datos
+        // ==========================================
+        const selectPais = document.getElementById('pais');
+        let paisId = '';
+        if (selectPais) {
+            paisId = selectPais.value;
+            console.log('📌 País ID seleccionado:', paisId);
         }
 
         // ==========================================
@@ -393,7 +371,7 @@ class AdmisionModel {
                 calle: this.obtenerValor('calle'),
                 numExt: this.obtenerValor('numExt'),
                 numInt: this.obtenerValor('numInt'),
-                pais: paisId
+                pais: paisId  // ← SOLO EL ID DEL PAÍS
             },
             
             // === CONTACTO DE EMERGENCIA ===

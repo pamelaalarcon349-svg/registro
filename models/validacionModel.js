@@ -15,8 +15,8 @@ class ValidacionModel {
         return !valor || valor === 'SELECCIONA' || valor === '';
     }
 
-    /**
-     * Valida el formato de CURP (SOLO longitud y obligatorio, SIN formato inválido)
+     /**
+     * Valida CURP (SOLO longitud, SIN formato)
      */
     static validarCURP(curp) {
         if (!curp || curp.trim() === '') {
@@ -31,6 +31,7 @@ class ValidacionModel {
         // ✅ SOLO VALIDA LONGITUD - NO VALIDA FORMATO
         return { valido: true, mensaje: 'CURP válida' };
     }
+
 
     /**
      * Valida el formato de email
@@ -84,79 +85,6 @@ class ValidacionModel {
         return { valido: true, mensaje: 'Código postal válido' };
     }
 
-    /**
-     * Valida promedio (0-10)
-     */
-    static validarPromedio(promedio) {
-        if (!promedio || promedio.trim() === '') {
-            return { valido: false, mensaje: 'El promedio es obligatorio' };
-        }
-        
-        const num = parseFloat(promedio);
-        if (isNaN(num)) {
-            return { valido: false, mensaje: 'Debe ser un número válido' };
-        }
-        
-        if (num < 0 || num > 10) {
-            return { valido: false, mensaje: 'El promedio debe estar entre 0 y 10' };
-        }
-        
-        return { valido: true, mensaje: 'Promedio válido' };
-    }
-
-    /**
-     * Valida fecha de nacimiento
-     */
-    static validarFecha(fecha) {
-        if (!fecha || fecha.trim() === '') {
-            return { valido: false, mensaje: 'La fecha de nacimiento es obligatoria' };
-        }
-        
-        let partes;
-        let dia, mes, anio;
-        
-        if (fecha.includes('/')) {
-            partes = fecha.split('/');
-            if (partes.length === 3) {
-                dia = parseInt(partes[0]);
-                mes = parseInt(partes[1]) - 1;
-                anio = parseInt(partes[2]);
-            }
-        } else if (fecha.includes('-')) {
-            partes = fecha.split('-');
-            if (partes.length === 3) {
-                anio = parseInt(partes[0]);
-                mes = parseInt(partes[1]) - 1;
-                dia = parseInt(partes[2]);
-            }
-        }
-        
-        if (!dia || !mes || !anio) {
-            return { valido: false, mensaje: 'Formato de fecha inválido' };
-        }
-        
-        const fechaObj = new Date(anio, mes, dia);
-        if (fechaObj.getFullYear() !== anio || fechaObj.getMonth() !== mes || fechaObj.getDate() !== dia) {
-            return { valido: false, mensaje: 'Fecha inválida' };
-        }
-        
-        const hoy = new Date();
-        if (fechaObj > hoy) {
-            return { valido: false, mensaje: 'La fecha no puede ser futura' };
-        }
-        
-        return { valido: true, mensaje: 'Fecha válida' };
-    }
-
-    /**
-     * Valida que el campo no esté vacío
-     */
-    static validarRequerido(valor, nombreCampo = 'Campo') {
-        if (!valor || valor.trim() === '' || valor === 'SELECCIONA') {
-            return { valido: false, mensaje: `${nombreCampo} es obligatorio` };
-        }
-        return { valido: true, mensaje: 'Campo válido' };
-    }
 }
 
 if (typeof window !== 'undefined') {

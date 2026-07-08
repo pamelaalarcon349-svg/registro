@@ -21,7 +21,7 @@ class AspiranteQueries extends DatabaseQueries
             genero_asp, 
             fecha_nacimiento_asp, 
             lugar_nacimiento_asp,
-            lada_internacional_asp, 
+            lada_internacional_asp,
             telefono_fijo_asp, 
             extension_telefonica_asp, 
             telefono_movil_asp,
@@ -110,70 +110,62 @@ class AspiranteQueries extends DatabaseQueries
 
     /**
      * Prepara los parámetros para la consulta SQL
-     * 🔥 CORREGIDO: Ahora usa el ID real de la nacionalidad
      */
-  // models/SQLQueries/AspiranteQueries.php - SOLO LA PARTE DE NACIONALIDAD
+    private function prepareParams(array $data): array
+    {
+        error_log("=== PREPARANDO PARÁMETROS PARA INSERT ===");
+        error_log("Nacionalidad recibida: " . ($data['nacionalidad'] ?? 'NULL'));
+        error_log("Nacionalidad Extranjera ID: " . ($data['nacionalidadExtranjeraId'] ?? 'NULL'));
+        error_log("Nacionalidad Extranjera Nombre: " . ($data['nacionalidadExtranjera'] ?? 'NULL'));
+        error_log("País ID: " . ($data['domicilio']['pais'] ?? 'NULL'));
 
-private function prepareParams(array $data): array
-{
-    // 🔥 DEPURACIÓN EN PHP - Ver qué llega
-    error_log("=== DATOS RECIBIDOS EN PHP ===");
-    error_log("nacionalidad: " . ($data['nacionalidad'] ?? 'NULL'));
-    error_log("nacionalidadExtranjeraId: " . ($data['nacionalidadExtranjeraId'] ?? 'NULL'));
-    error_log("nacionalidadExtranjera: " . ($data['nacionalidadExtranjera'] ?? 'NULL'));
-    
-    // ==========================================
-    // 1. NACIONALIDAD - CORREGIDO
-    // ==========================================
-    $nacionalidadSeleccionada = $data['nacionalidad'] ?? 'Mexicana';
-    $nacionalidadId = 1; // Default: México
-    
-    if ($nacionalidadSeleccionada === 'Mexicana') {
-        $nacionalidadId = 1;
-        error_log("✅ Es Mexicana - ID: 1");
-    } else {
-        error_log("🔍 Es Extranjera - Buscando ID...");
+        // ==========================================
+        // 1. NACIONALIDAD - Usar el ID del frontend
+        // ==========================================
+        $nacionalidadSeleccionada = $data['nacionalidad'] ?? 'Mexicana';
+        $nacionalidadId = 120; // Default: México (ID 120 en Aspirante)
         
-        // 🔥 PRIMERO: Usar el ID que viene del frontend
-        if (isset($data['nacionalidadExtranjeraId']) && !empty($data['nacionalidadExtranjeraId'])) {
-            $nacionalidadId = (int)$data['nacionalidadExtranjeraId'];
-            error_log("  - ID desde frontend: " . $nacionalidadId);
-            
-            if ($nacionalidadId == 120) {
-                $nacionalidadId = 1;
-                error_log("  - Era México (120) → convertido a 1");
-            }
-        } 
-        // 🔥 SEGUNDO: Si no viene ID, buscar por nombre
-        else if (isset($data['nacionalidadExtranjera']) && !empty($data['nacionalidadExtranjera'])) {
-            $nombre = strtoupper(trim($data['nacionalidadExtranjera']));
-            if (strpos($nombre, '(') !== false) {
-                $nombre = trim(explode('(', $nombre)[0]);
-            }
-            error_log("  - Buscando por nombre: " . $nombre);
-            
-            $sql = "SELECT ID FROM cat_paises_gentilisio WHERE UPPER(Gentilicio) = ?";
-            $stmt = $this->executeQuery($sql, [$nombre]);
-            if ($stmt) {
-                $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
-                $nacionalidadId = $row['ID'] ?? null;
-                sqlsrv_free_stmt($stmt);
+        if ($nacionalidadSeleccionada === 'Mexicana') {
+            $nacionalidadId = 120; // México es ID 120 en la tabla Aspirante
+            error_log("✅ Nacionalidad: Mexicana → ID 120");
+        } else {
+            // Usar el ID que viene del frontend
+            if (isset($data['nacionalidadExtranjeraId']) && !empty($data['nacionalidadExtranjeraId'])) {
+                $nacionalidadId = (int)$data['nacionalidadExtranjeraId'];
+                error_log("✅ Nacionalidad: Usando ID del frontend → " . $nacionalidadId);
+            } else {
+                // FALLBACK: Buscar por nombre si no viene ID
+                $nombre = $data['nacionalidadExtranjera'] ?? '';
+                error_log("⚠️ No vino ID, buscando por nombre: " . $nombre);
                 
-                if ($nacionalidadId == 120) {
-                    $nacionalidadId = 1;
+                if (!empty($nombre)) {
+                    $nombre = strtoupper(trim($nombre));
+                    if (strpos($nombre, '(') !== false) {
+                        $nombre = trim(explode('(', $nombre)[0]);
+                    }
+                    
+                    $sql = "SELECT ID FROM cat_paises_gentilisio WHERE UPPER(Gentilicio) = ?";
+                    $stmt = $this->executeQuery($sql, [$nombre]);
+                    if ($stmt) {
+                        $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
+                        if ($row) {
+                            $nacionalidadId = (int)$row['ID'];
+                            error_log("   - Encontrado por nombre: ID " . $nacionalidadId);
+                        }
+                        sqlsrv_free_stmt($stmt);
+                    }
                 }
-                error_log("  - ID encontrado por nombre: " . $nacionalidadId);
+                
+                // Si aún no tenemos ID, usar 2 como fallback
+                if (empty($nacionalidadId) || $nacionalidadId == 0) {
+                    $nacionalidadId = 2;
+                    error_log("   - ⚠️ FALLBACK: usando ID 2");
+                }
             }
         }
         
-        // 🔥 Si aún no tenemos ID, usar 2 como fallback
-        if (empty($nacionalidadId)) {
-            $nacionalidadId = 2;
-            error_log("  - ⚠️ FALLBACK: usando ID 2");
-        }
-    }
-    
-    error_log("🏁 ID FINAL de nacionalidad: " . $nacionalidadId);
+        error_log("🏁 ID FINAL de nacionalidad: " . $nacionalidadId);
+
         // ==========================================
         // 2. GÉNERO (1 = Hombre, 2 = Mujer, 3 = No binario)
         // ==========================================
@@ -240,28 +232,47 @@ private function prepareParams(array $data): array
         $tipoCalleId = $tipoCalleMap[$tipoCalle] ?? 1;
 
         // ==========================================
-        // 8. PAÍS - MÉXICO SIEMPRE 1
+        // 8. PAÍS - Usar el ID del frontend
         // ==========================================
-        $pais = $data['domicilio']['pais'] ?? '';
+        $paisId = $data['domicilio']['pais'] ?? '';
         $paisNombre = 'MÉXICO';
         
-        if (is_numeric($pais)) {
-            $paisId = (int)$pais;
-            if ($paisId == 1 || $paisId == 120) {
-                $paisNombre = 'MÉXICO';
-            } else {
-                // Buscar nombre del país por ID
-                $sql = "SELECT NombrePais FROM cat_paises_gentilisio WHERE ID = ?";
-                $stmt = $this->executeQuery($sql, [$paisId]);
-                if ($stmt) {
-                    $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
-                    $paisNombre = $row['NombrePais'] ?? 'MÉXICO';
-                    sqlsrv_free_stmt($stmt);
+        if (!empty($paisId)) {
+            if (is_numeric($paisId)) {
+                $paisIdInt = (int)$paisId;
+                if ($paisIdInt == 1 || $paisIdInt == 120) {
+                    $paisNombre = 'MÉXICO';
+                } else {
+                    $sql = "SELECT NombrePais FROM cat_paises_gentilisio WHERE ID = ?";
+                    $stmt = $this->executeQuery($sql, [$paisIdInt]);
+                    if ($stmt) {
+                        $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
+                        if ($row) {
+                            $paisNombre = strtoupper(trim($row['NombrePais']));
+                            error_log("✅ País encontrado por ID " . $paisIdInt . ": " . $paisNombre);
+                        }
+                        sqlsrv_free_stmt($stmt);
+                    }
+                    
+                    if (empty($paisNombre) || $paisNombre === 'MÉXICO') {
+                        $sql = "SELECT nombre_pais FROM sga_cat_pais WHERE id = ?";
+                        $stmt = $this->executeQuery($sql, [$paisIdInt]);
+                        if ($stmt) {
+                            $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
+                            if ($row) {
+                                $paisNombre = strtoupper(trim($row['nombre_pais']));
+                                error_log("✅ País encontrado en sga_cat_pais ID " . $paisIdInt . ": " . $paisNombre);
+                            }
+                            sqlsrv_free_stmt($stmt);
+                        }
+                    }
                 }
+            } else {
+                $paisNombre = strtoupper(trim($paisId));
             }
-        } else {
-            $paisNombre = strtoupper(trim($pais)) ?: 'MÉXICO';
         }
+        
+        error_log("🏁 País final: " . $paisNombre);
 
         // ==========================================
         // 9. NIVEL DE INGLÉS (1, 2, 3)
@@ -327,19 +338,30 @@ private function prepareParams(array $data): array
         $medioId = $medioMap[$medio] ?? 1;
 
         // ==========================================
-        // 13. FECHA
+        // 13. FECHA - SIEMPRE CON VALOR
         // ==========================================
-        $fechaNacimiento = $this->cleanString($data['fechaNacimiento'] ?? '');
-        if ($fechaNacimiento) {
-            $fechaNacimiento = $this->convertirFecha($fechaNacimiento);
+        $fechaNacimiento = $data['fechaNacimiento'] ?? '';
+
+        if (empty($fechaNacimiento)) {
+            $fechaNacimiento = date('d/m/Y');
+            error_log("⚠️ Fecha vacía, usando: " . $fechaNacimiento);
         }
+
+        $fechaNacimiento = $this->convertirFecha($fechaNacimiento);
+
+        if (empty($fechaNacimiento)) {
+            $fechaNacimiento = date('Y-m-d');
+            error_log("⚠️ Fecha null, usando: " . $fechaNacimiento);
+        }
+
+        error_log("📅 Fecha final: " . $fechaNacimiento);
 
         // ==========================================
         // 14. CONSTRUIR PARÁMETROS (51 en total)
         // ==========================================
-        return [
+        $params = [
             // 1-5: Datos generales
-            $nacionalidadId,  // ← ESTE ES EL ID CORRECTO AHORA
+            $nacionalidadId,
             $this->cleanString($data['curp'] ?? ''),
             $this->cleanString($data['nombre'] ?? ''),
             $this->cleanString($data['primerApellido'] ?? ''),
@@ -410,6 +432,18 @@ private function prepareParams(array $data): array
             $this->cleanString($data['motivacion']['razon'] ?? ''),
             $medioId
         ];
+
+        error_log("📋 PARÁMETROS GENERADOS (primeros 5): " . 
+            json_encode([
+                'nacionalidadId' => $params[0],
+                'curp' => $params[1],
+                'nombre' => $params[2],
+                'primerApellido' => $params[3],
+                'segundoApellido' => $params[4]
+            ])
+        );
+
+        return $params;
     }
 
     /**
@@ -421,6 +455,8 @@ private function prepareParams(array $data): array
             return null;
         }
 
+        $fecha = trim($fecha);
+
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha)) {
             return $fecha;
         }
@@ -430,7 +466,7 @@ private function prepareParams(array $data): array
         }
 
         $timestamp = strtotime($fecha);
-        if ($timestamp !== false) {
+        if ($timestamp !== false && $timestamp > 0) {
             return date('Y-m-d', $timestamp);
         }
 
@@ -441,15 +477,23 @@ private function prepareParams(array $data): array
      * Limpia una cadena
      */
     protected function cleanString(?string $value): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-        $value = trim($value);
-        $value = mb_convert_encoding($value, 'UTF-8', 'UTF-8');
-        $value = preg_replace('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/', '', $value);
-        return $value ?: null;
+{
+    if ($value === null || $value === '') {
+        return null;
     }
+    $value = trim($value);
+    // IMPORTANTE: Usar mb_strtoupper con UTF-8
+    $value = mb_strtoupper($value, 'UTF-8');
+    
+   
+    $value = str_replace(
+        ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü'],
+        ['Á', 'É', 'Í', 'Ó', 'Ú', 'Ñ', 'Ü'],
+        $value
+    );
+    
+    return $value ?: null;
+}
 
     /**
      * Limpia un valor flotante

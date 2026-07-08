@@ -22,7 +22,33 @@
     <link rel="stylesheet" href="vendor/bootstrap/css/style.css">
 
     <style>
-        .section-title {
+        /* ========================================== */
+/* 🔥 CORREGIR TAMAÑO DE LETRAS ACENTUADAS */
+/* ========================================== */
+.mayus-auto,
+input.mayus-auto,
+select.mayus-auto,
+textarea.mayus-auto,
+.form-control.mayus-auto {
+    
+    text-transform: uppercase !important;
+    font-variant: normal !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  
+    text-transform: uppercase !important;
+}
+
+.select2-results__option {
+
+    text-transform: uppercase !important;
+}
+
+#contenidoResumen,
+#contenidoResumen 
+
+.section-title {
             font-weight: bold;
             margin-top: 15px;
             margin-bottom: 10px;
@@ -427,7 +453,7 @@
                             <div class="form-group col-6 col-md-3">
                                 <label>Teléfono fijo*:</label>
                                 <input type="text" class="form-control mayus-auto solo-numeros" id="telFijoEmergencia"
-                                    placeholder="TELÉFONO FIJO" maxlength="15" required>
+                                    placeholder="TELÉFONO FIJO" maxlength="15">
                                 <small class="text-danger error-mensaje"></small>
                             </div>
                             <div class="form-group col-6 col-md-3">
@@ -528,12 +554,12 @@
                         </div>
 
                         <div class="row g-3">
-                            <div class="form-group col-12 col-md-4">
-                                <label>Año de ingreso al posgrado*:</label>
-                                <input type="text" class="form-control mayus-auto solo-numeros" id="anioIngreso"
-                                    placeholder="2026" maxlength="4" required>
-                                <small class="text-danger error-mensaje"></small>
-                            </div>
+                      <div class="form-group col-12 col-md-4">
+    <label>Año de ingreso al posgrado*:</label>
+    <input type="text" class="form-control mayus-auto solo-numeros" id="anioIngreso"
+        placeholder="2026" maxlength="4" required>
+    <small class="text-danger error-mensaje"></small>
+</div>
                             <div class="form-group col-12 col-md-8" id="periodoContainer">
                                 <label>Periodo de ingreso al posgrado*:</label>
                                 <div id="opcionesPeriodo"></div>
@@ -563,7 +589,7 @@
 
                         <div class="row g-3">
                             <div class="form-group col-12 col-md-6">
-                                <label>Nombre de la institución educativa anterior al INAOE*:</label>
+                                <label>Institucion donde obtubiste tu ultimo grado academico*:</label>
                                 <input type="text" class="form-control mayus-auto" id="institucion"
                                     placeholder="NOMBRE DE LA INSTITUCIÓN EDUCATIVA" required>
                                 <small class="text-danger error-mensaje"></small>
