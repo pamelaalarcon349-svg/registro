@@ -22,38 +22,31 @@ class AdmisionView {
         this.modalResumen = document.getElementById('modalResumen');
         this.contenidoResumen = document.getElementById('contenidoResumen');
         
-        // Elementos de parentesco
         this.selectParentesco = document.getElementById('parentesco');
         this.especificarParentescoContainer = document.getElementById('especificarParentescoContainer');
         this.especificarParentesco = document.getElementById('especificarParentesco');
         
-        // Elementos de tipo de calle
         this.selectTipoCalle = document.getElementById('tipoCalle');
         this.especificarCalleContainer = document.getElementById('especificarCalleContainer');
         this.especificarCalle = document.getElementById('especificarCalle');
         
-        // Elemento de país
         this.selectPais = document.getElementById('pais');
         
         this.btnEnviarModal = document.getElementById('btnEnviarModal');
         this.btnConfirmarEnvio = document.getElementById('confirmarEnvio');
 
-        // Elementos de nacionalidad extranjera
         this.nacionalidadExtranjeraContainer = document.getElementById('nacionalidadExtranjeraContainer');
         this.selectNacionalidadExtranjera = document.getElementById('nacionalidadExtranjera');
 
-        // Elementos de email
         this.emailInput = document.getElementById('email');
 
-        // Radio buttons de posgrado
         this.radiosPosgrado = document.querySelectorAll('input[name="posgrado"]');
 
-        // Inicializar eventos
         this.inicializarEventos();
     }
 
     // ==========================================
-    // REGLAS DE POSGRADO (con Especialidad)
+    // REGLAS DE POSGRADO
     // ==========================================
     obtenerReglasPosgrado(tipoPosgrado, programa) {
         if (tipoPosgrado === 'Especialidad') {
@@ -146,12 +139,14 @@ class AdmisionView {
 
         return { periodos: [], formasEvaluacion: [] };
     }
+    
 
     // ==========================================
     // INICIALIZAR EVENTOS
     // ==========================================
     inicializarEventos() {
-        // Evento para radios de posgrado
+        
+        // Eventos de posgrado
         this.radiosPosgrado.forEach(radio => {
             radio.addEventListener('change', (e) => {
                 const tipo = e.target.value;
@@ -160,7 +155,6 @@ class AdmisionView {
             });
         });
 
-        // Evento para cambio en select de Maestría
         if (this.selectMaestria) {
             this.selectMaestria.addEventListener('change', () => {
                 const tipoPosgrado = this.obtenerTipoPosgradoSeleccionado();
@@ -170,7 +164,6 @@ class AdmisionView {
             });
         }
 
-        // Evento para cambio en select de Doctorado
         if (this.selectDoctorado) {
             this.selectDoctorado.addEventListener('change', () => {
                 const tipoPosgrado = this.obtenerTipoPosgradoSeleccionado();
@@ -180,7 +173,6 @@ class AdmisionView {
             });
         }
 
-        // Evento para cambio en select de Especialidad
         if (this.selectEspecialidad) {
             this.selectEspecialidad.addEventListener('change', () => {
                 const tipoPosgrado = this.obtenerTipoPosgradoSeleccionado();
@@ -190,7 +182,7 @@ class AdmisionView {
             });
         }
 
-        // Evento para parentesco
+        // Parentesco
         if (this.selectParentesco) {
             this.selectParentesco.addEventListener('change', () => {
                 const valor = this.selectParentesco.value;
@@ -210,7 +202,7 @@ class AdmisionView {
             });
         }
 
-        // Evento para tipo de calle
+        // Tipo de calle
         if (this.selectTipoCalle) {
             this.selectTipoCalle.addEventListener('change', () => {
                 const valor = this.selectTipoCalle.value;
@@ -230,7 +222,7 @@ class AdmisionView {
             });
         }
 
-        // Evento para nacionalidad
+        // Nacionalidad
         document.querySelectorAll('input[name="nacionalidad"]').forEach(radio => {
             radio.addEventListener('change', (e) => {
                 const esExtranjero = e.target.value === 'Otra (Extranjera)';
@@ -238,14 +230,14 @@ class AdmisionView {
             });
         });
 
-        // Evento para titulación
+        // Titulación
         document.querySelectorAll('input[name="titulacion"]').forEach(radio => {
             radio.addEventListener('change', (e) => {
                 this.actualizarTitulacion(e.target.value === 'Otro');
             });
         });
 
-        // Eventos para validación de email
+    // Email - Validación en tiempo real
         if (this.emailInput) {
             this.emailInput.addEventListener('input', () => {
                 this.validarEmailTiempoReal();
@@ -259,21 +251,27 @@ class AdmisionView {
                 }, 100);
             });
         }
-
-        // Evento para botón enviar
+    // CURP - Validación en tiempo real
+        if (this.inputCurp) {
+            this.inputCurp.addEventListener('input', () => {
+                this.validarCURPTiempoReal();
+            });}
+        // Botones
         if (this.btnEnviarModal) {
             this.btnEnviarModal.addEventListener('click', () => {
                 this.manejarEnvio();
             });
         }
 
-        // Evento para confirmar envío
-        if (this.btnConfirmarEnvio) {
-            this.btnConfirmarEnvio.addEventListener('click', () => {
-                this.confirmarEnvio();
-            });
-        }
+//  ELIMINAR ESTE EVENTO - Ya lo maneja Controller
+// if (this.btnConfirmarEnvio) {
+//     this.btnConfirmarEnvio.addEventListener('click', () => {
+//         this.confirmarEnvio();
+//     });
+// }
+        
 
+        // Cargar datos
         this.cargarNacionalidadesExtranjeras();
         this.cargarPaises();
         this.ocultarElementosIniciales();
@@ -282,7 +280,231 @@ class AdmisionView {
         this.inicializarValidacionNumeros();
     }
 
+  // views/View.js - SOLO LA PARTE DE NACIONALIDADES
+
+// ==========================================
+// CARGAR NACIONALIDADES EXTRANJERAS
+// ==========================================
+async cargarNacionalidadesExtranjeras() {
+    const select = document.getElementById('nacionalidadExtranjera');
+    if (!select) {
+        console.error('❌ No se encontró el select');
+        return;
+    }
+
+    console.log('🔍 Cargando nacionalidades...');
+
+    try {
+        const response = await fetch('api/nacionalidades.php');
+        const resultado = await response.json();
+
+        if (!resultado.success) {
+            console.error('❌ Error:', resultado.error);
+            select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+            return;
+        }
+
+        select.innerHTML = '';
+
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'SELECCIONA';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        select.appendChild(defaultOption);
+
+        resultado.data.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.id;
+            option.textContent = `${item.nombre} (${item.pais})`;
+            select.appendChild(option);
+        });
+
+        console.log(`✅ Nacionalidades cargadas: ${resultado.data.length}`);
+
+    } catch (error) {
+        console.error('❌ Error:', error);
+        select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+    }
+
+    this.inicializarSelect2Nacionalidad(select);
+}
+
+// ==========================================
+// CARGAR PAÍSES
+// ==========================================
+async cargarPaises() {
+    const select = document.getElementById('pais');
+    if (!select) {
+        console.error('❌ No se encontró el select de países');
+        return;
+    }
+
+    console.log('🔍 Cargando países...');
+
+    try {
+        const response = await fetch('api/paises.php');
+        const resultado = await response.json();
+
+        if (!resultado.success) {
+            console.error('❌ Error:', resultado.error);
+            select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+            return;
+        }
+
+        select.innerHTML = '';
+
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'SELECCIONA';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        select.appendChild(defaultOption);
+
+        resultado.data.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.id;
+            option.textContent = `${item.nombre.toUpperCase()} (${item.gentilicio.toUpperCase()})`;
+            select.appendChild(option);
+        });
+
+        console.log(`✅ Países cargados: ${resultado.data.length}`);
+
+        // Seleccionar México (ID 120)
+        for (let i = 0; i < select.options.length; i++) {
+            if (parseInt(select.options[i].value) === 120) {
+                select.selectedIndex = i;
+                console.log('✅ México seleccionado (ID 120)');
+                break;
+            }
+        }
+
+    } catch (error) {
+        console.error('❌ Error:', error);
+        select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+    }
+
+    this.inicializarSelect2Pais(select);
+}
+   // views/View.js - Método cargarPaises MODIFICADO
+
+async cargarPaises() {
+    const select = document.getElementById('pais');
+    if (!select) {
+        console.error('❌ No se encontró el select de países');
+        return;
+    }
+
+    console.log('🔍 Cargando países desde la base de datos...');
+
+    // Mostrar loading
+    select.innerHTML = '<option value="" disabled selected>CARGANDO...</option>';
+
+    try {
+        const response = await fetch('api/paises.php');
+        const resultado = await response.json();
+
+        if (!resultado.success) {
+            console.error('❌ Error al cargar países:', resultado.error);
+            select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+            return;
+        }
+
+        // Limpiar select
+        select.innerHTML = '';
+
+        // Opción por defecto
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'SELECCIONA';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        select.appendChild(defaultOption);
+
+        // ==========================================
+        // 🔥 AGREGAR OPCIONES CON EL ID REAL
+        // ==========================================
+        resultado.data.forEach(item => {
+            const option = document.createElement('option');
+            // ✅ EL VALUE ES EL ID REAL (NO EL ÍNDICE)
+            option.value = item.id;
+            const texto = `${item.nombre.toUpperCase()} (${item.gentilicio.toUpperCase()})`;
+            option.textContent = texto;
+            
+            // Debug: ver qué ID se está asignando
+            console.log(`  📌 Opción: ID=${item.id}, País=${item.nombre}`);
+            
+            select.appendChild(option);
+        });
+
+        console.log(`✅ Países cargados: ${resultado.data.length} opciones`);
+
+        // ==========================================
+        // 🔥 SELECCIONAR MÉXICO POR DEFECTO (ID 120)
+        // ==========================================
+        let mexicoEncontrado = false;
+        for (let i = 0; i < select.options.length; i++) {
+            const valor = parseInt(select.options[i].value);
+            console.log(`  🔍 Buscando México: opción ${i} = ${valor}`);
+            if (valor === 120) {
+                select.selectedIndex = i;
+                mexicoEncontrado = true;
+                console.log(`✅ México seleccionado por defecto (ID 120) - opción ${i}`);
+                break;
+            }
+        }
+
+        if (!mexicoEncontrado) {
+            console.warn('⚠️ No se encontró México (ID 120) en la lista de países');
+            // Mostrar los IDs disponibles para depuración
+            const idsDisponibles = [];
+            for (let i = 0; i < select.options.length; i++) {
+                idsDisponibles.push(select.options[i].value);
+            }
+            console.log('IDs disponibles:', idsDisponibles);
+        }
+
+    } catch (error) {
+        console.error('❌ Error al cargar países:', error);
+        select.innerHTML = '<option value="" disabled selected>ERROR AL CARGAR</option>';
+    }
+
+    // Inicializar Select2
+    this.inicializarSelect2Pais(select);
+}
     // ==========================================
+    // INICIALIZAR SELECT2
+    // ==========================================
+    inicializarSelect2Nacionalidad(select) {
+        if (typeof $ !== 'undefined' && $.fn.select2) {
+            $(select).select2({
+                placeholder: 'BUSCA TU NACIONALIDAD',
+                allowClear: false,
+                width: '100%',
+                minimumInputLength: 1
+            });
+            
+            // Evento para cuando se selecciona una opción
+            $(select).on('change', function() {
+                const selectedValue = $(this).val();
+                const selectedText = $(this).find('option:selected').text();
+                console.log('🔍 SELECT2 CAMBIÓ: value=' + selectedValue + ', text=' + selectedText);
+            });
+        }
+    }
+
+    inicializarSelect2Pais(select) {
+        if (typeof $ !== 'undefined' && $.fn.select2) {
+            $(select).select2({
+                placeholder: 'BUSCA TU PAÍS',
+                allowClear: false,
+                width: '100%',
+                minimumInputLength: 1
+            });
+        }
+    }
+
+      // ==========================================
     // VALIDACIÓN DE EMAIL EN TIEMPO REAL
     // ==========================================
     validarEmailTiempoReal() {
@@ -319,9 +541,6 @@ class AdmisionView {
         this.limpiarErrorCampo(this.emailInput);
     }
 
-    // ==========================================
-    // VALIDACIÓN DE EMAIL PARA ENVÍO
-    // ==========================================
     validarEmailParaEnvio() {
         if (!this.emailInput) return true;
         const email = this.emailInput.value.trim();
@@ -352,246 +571,7 @@ class AdmisionView {
     }
 
     // ==========================================
-    // CARGAR NACIONALIDADES EXTRANJERAS CON SELECT2
-    // ==========================================
-    cargarNacionalidadesExtranjeras() {
-        const select = document.getElementById('nacionalidadExtranjera');
-        if (!select) return;
-        
-        const nacionalidades = [
-            'AFGANISTÁN (AFGANO)', 'ALBANIA (ALBANÉS)', 'ALEMANIA (ALEMÁN)', 
-            'ANDORRA (ANDORRANO)', 'ANGOLA (ANGOLEÑO)', 'ANTIGUA Y BARBUDA (ANTIGUANO)',
-            'ARABIA SAUDITA (SAUDÍ)', 'ARGELIA (ARGELINO)', 'ARGENTINA (ARGENTINO)',
-            'ARMENIA (ARMENIO)', 'AUSTRALIA (AUSTRALIANO)', 'AUSTRIA (AUSTRIACO)',
-            'AZERBAIYÁN (AZERBAIYANO)', 'BAHAMAS (BAHAMEÑO)', 'BANGLADÉS (BANGLADESÍ)',
-            'BARBADOS (BARBADENSE)', 'BARÉIN (BAREINÍ)', 'BÉLGICA (BELGA)',
-            'BELICE (BELICEÑO)', 'BENÍN (BENINÉS)', 'BIELORRUSIA (BIELORRUSO)',
-            'BIRMANIA (BIRMANO)', 'BOLIVIA (BOLIVIANO)', 'BOSNIA Y HERZEGOVINA (BOSNIOHERZEGOVINO)',
-            'BOTSUANA (BOTSUANO)', 'BRASIL (BRASILEÑO)', 'BRUNÉI (BRUNEANO)',
-            'BULGARIA (BÚLGARO)', 'BURKINA FASO (BURKINÉS)', 'BURUNDI (BURUNDÉS)',
-            'BUTÁN (BUTANÉS)', 'CABO VERDE (CABOVERDIANO)', 'CAMBOYA (CAMBOYANO)',
-            'CAMERÚN (CAMERUNÉS)', 'CANADÁ (CANADIENSE)', 'CHAD (CHADIANO)',
-            'CATAR (CATARÍ)', 'CHILE (CHILENO)', 'CHINA (CHINO)',
-            'CHIPRE (CHIPRIOTA)', 'COLOMBIA (COLOMBIANO)', 'COMORAS (COMORENSE)',
-            'CONGO (CONGOLEÑO)', 'COREA DEL NORTE (NORCOREANO)', 'COREA DEL SUR (SURCOREANO)',
-            'COSTA DE MARFIL (COSTAMARFILEÑO)', 'COSTA RICA (COSTARRICENSE)', 
-            'CROACIA (CROATA)', 'CUBA (CUBANO)', 'DINAMARCA (DANÉS)',
-            'DOMINICA (DOMINIQUÉS)', 'ECUADOR (ECUATORIANO)', 'EGIPTO (EGIPCIO)',
-            'EL SALVADOR (SALVADOREÑO)', 'EMIRATOS ÁRABES UNIDOS (EMIRATÍ)', 
-            'ERITREA (ERITREO)', 'ESLOVAQUIA (ESLOVACO)', 'ESLOVENIA (ESLOVENO)',
-            'ESPAÑA (ESPAÑOL)', 'ESTADOS UNIDOS (ESTADOUNIDENSE)', 'ESTONIA (ESTONIO)',
-            'ESUATINI (ESUATINÍ)', 'ETIOPÍA (ETÍOPE)', 'FILIPINAS (FILIPINO)',
-            'FINLANDIA (FINLANDÉS)', 'FIYI (FIYIANO)', 'FRANCIA (FRANCÉS)',
-            'GABÓN (GABONÉS)', 'GAMBIA (GAMBIANO)', 'GEORGIA (GEORGIANO)',
-            'GHANA (GHANÉS)', 'GRANADA (GRANADINO)', 'GRECIA (GRIEGO)',
-            'GUATEMALA (GUATEMALTECO)', 'GUINEA (GUINEANO)', 'GUINEA-BISÁU (GUINEANO)',
-            'GUINEA ECUATORIAL (ECUATOGUINEANO)', 'GUYANA (GUYANÉS)', 'HAITÍ (HAITIANO)',
-            'HONDURAS (HONDUREÑO)', 'HUNGRÍA (HÚNGARO)', 'INDIA (INDIO)',
-            'INDONESIA (INDONESIO)', 'IRAK (IRAQUÍ)', 'IRÁN (IRANÍ)',
-            'IRLANDA (IRLANDÉS)', 'ISLANDIA (ISLANDÉS)', 'ISLAS MARSHALL (MARSHALÉS)',
-            'ISLAS SALOMÓN (SALOMONENSE)', 'ISRAEL (ISRAELÍ)', 'ITALIA (ITALIANO)',
-            'JAMAICA (JAMAICANO)', 'JAPÓN (JAPONÉS)', 'JORDANIA (JORDANO)',
-            'KAZAJISTÁN (KAZAJO)', 'KENIA (KENIANO)', 'KIRGUISTÁN (KIRGUÍS)',
-            'KIRIBATI (KIRIBATIANO)', 'KOSOVO (KOSOVAR)', 'KUWAIT (KUWAITÍ)',
-            'LAOS (LAOSIANO)', 'LESOTO (LESOTENSE)', 'LETONIA (LETÓN)',
-            'LÍBANO (LIBANÉS)', 'LIBERIA (LIBERIANO)', 'LIBIA (LIBIO)',
-            'LIECHTENSTEIN (LIECHTENSTEINIANO)', 'LITUANIA (LITUANO)', 
-            'LUXEMBURGO (LUXEMBURGUÉS)', 'MACEDONIA DEL NORTE (MACEDONIO)',
-            'MADAGASCAR (MALGACHE)', 'MALASIA (MALASIO)', 'MALAUI (MALAUÍ)',
-            'MALDIVAS (MALDIVO)', 'MALI (MALÍ)', 'MALTA (MALTÉS)',
-            'MARRUECOS (MARROQUÍ)', 'MAURICIO (MAURICIANO)', 'MAURITANIA (MAURITANO)',
-            'MICRONESIA (MICRONESIO)', 'MOLDAVIA (MOLDAVO)', 'MÓNACO (MONEGASCO)',
-            'MONGOLIA (MONGOL)', 'MONTENEGRO (MONTENEGRINO)', 'MOZAMBIQUE (MOZAMBIQUEÑO)',
-            'NAMIBIA (NAMIBIO)', 'NAURU (NAURUANO)', 'NEPAL (NEPALÉS)',
-            'NICARAGUA (NICARAGÜENSE)', 'NÍGER (NIGERINO)', 'NIGERIA (NIGERIANO)',
-            'NORUEGA (NORUEGO)', 'NUEVA ZELANDA (NEOZELANDÉS)', 'OMÁN (OMANÍ)',
-            'PAÍSES BAJOS (NEERLANDÉS)', 'PAKISTÁN (PAKISTANÍ)', 'PALAOS (PALAUANO)',
-            'PALESTINA (PALESTINO)', 'PANAMÁ (PANAMEÑO)', 'PAPÚA NUEVA GUINEA (PAPÚ)',
-            'PARAGUAY (PARAGUAYO)', 'PERÚ (PERUANO)', 'POLONIA (POLACO)',
-            'PORTUGAL (PORTUGUÉS)','PUERTO RICO (PUERTORRIQUEÑO)', 'REINO UNIDO (BRITÁNICO)', 
-            'REPÚBLICA CENTROAFRICANA (CENTROAFRICANO)', 'REPÚBLICA CHECA (CHECO)',
-            'REPÚBLICA DEMOCRÁTICA DEL CONGO (CONGOLEÑO)', 
-            'REPÚBLICA DOMINICANA (DOMINICANO)', 'RUANDA (RUANDÉS)', 
-            'RUMANÍA (RUMANO)', 'RUSIA (RUSO)', 'SAMOA (SAMOANO)',
-            'SAN CRISTÓBAL Y NIEVES (SANCRISTOBALEÑO)', 'SAN MARINO (SANMARINENSE)',
-            'SAN VICENTE Y LAS GRANADINAS (SANVICENTINO)', 'SANTA LUCÍA (SANTALUCENSE)',
-            'SANTO TOMÉ Y PRÍNCIPE (SANTOMENSE)', 'SENEGAL (SENEGALÉS)',
-            'SERBIA (SERBIO)', 'SEYCHELLES (SEYCHELLENSE)', 'SIERRA LEONA (SIERRALEONÉS)',
-            'SINGAPUR (SINGAPURENSE)', 'SIRIA (SIRIO)', 'SOMALIA (SOMALÍ)',
-            'SRI LANKA (ESRILANQUÉS)', 'SUDÁFRICA (SUDAFRICANO)', 'SUDÁN (SUDANÉS)',
-            'SUDÁN DEL SUR (SURSUDANÉS)', 'SUECIA (SUECO)', 'SUIZA (SUIZO)',
-            'SURINAM (SURINAMÉS)', 'TAILANDIA (TAILANDÉS)', 'TAIWÁN (TAIWANÉS)',
-            'TAYIKISTÁN (TAYIKO)', 'TANZANIA (TANZANO)', 'TIMOR ORIENTAL (TIMORENSE)',
-            'TOGO (TOGOLÉS)', 'TONGA (TONGANO)', 'TRINIDAD Y TOBAGO (TRINITENSE)',
-            'TÚNEZ (TUNECINO)', 'TURKMENISTÁN (TURCOMANO)', 'TURQUÍA (TURCO)',
-            'TUVALU (TUVALUANO)', 'UCRANIA (UCRANIANO)', 'UGANDA (UGANDÉS)',
-            'URUGUAY (URUGUAYO)', 'UZBEKISTÁN (UZBEKO)', 'VANUATU (VANUATUENSE)',
-            'VATICANO (VATICANO)', 'VENEZUELA (VENEZOLANO)', 'VIETNAM (VIETNAMITA)',
-            'YEMEN (YEMENÍ)', 'YIBUTI (YIBUTIANO)', 'ZAMBIA (ZAMBIANO)',
-            'ZIMBABUE (ZIMBABUENSE)'
-        ];
-        
-        nacionalidades.sort((a, b) => a.localeCompare(b));
-        
-        nacionalidades.forEach(nacionalidad => {
-            const option = document.createElement('option');
-            option.value = nacionalidad;
-            option.textContent = nacionalidad;
-            select.appendChild(option);
-        });
-        
-        if (typeof $ !== 'undefined' && $.fn.select2) {
-            $(select).select2({
-                placeholder: 'BUSCA TU NACIONALIDAD',
-                allowClear: false,
-                width: '100%',
-                language: {
-                    searching: function() { return 'Buscando...'; },
-                    noResults: function() { return 'No se encontraron resultados'; },
-                    inputTooShort: function() {
-                        return 'Escribe para comenzar a buscar';
-                    }
-                },
-                minimumInputLength: 1,
-                matcher: function(params, data) {
-                    if (!params.term) return data;
-                    const term = params.term.toUpperCase();
-                    const text = data.text.toUpperCase();
-                    if (text.indexOf(term) > -1) {
-                        return data;
-                    }
-                    return null;
-                }
-            });
-            
-            $(select).on('select2:open', function() {
-                const searchField = document.querySelector('.select2-search__field');
-                if (searchField) {
-                    searchField.style.textTransform = 'uppercase';
-                    searchField.addEventListener('input', function() {
-                        const start = this.selectionStart;
-                        const end = this.selectionEnd;
-                        const value = this.value;
-                        const upperValue = value.toUpperCase();
-                        if (value !== upperValue) {
-                            this.value = upperValue;
-                            this.setSelectionRange(start, end);
-                        }
-                    });
-                }
-            });
-        }
-        
-        console.log('Nacionalidades cargadas correctamente con Select2');
-    }
-
-    // ==========================================
-    // CARGAR PAÍSES CON SELECT2
-    // ==========================================
-    cargarPaises() {
-        const select = document.getElementById('pais');
-        if (!select) return;
-        
-        const paises = [
-            'AFGANISTÁN', 'ALBANIA', 'ALEMANIA', 'ANDORRA', 'ANGOLA',
-            'ANTIGUA Y BARBUDA', 'ARABIA SAUDITA', 'ARGELIA', 'ARGENTINA', 'ARMENIA',
-            'AUSTRALIA', 'AUSTRIA', 'AZERBAIYÁN', 'BAHAMAS', 'BANGLADÉS',
-            'BARBADOS', 'BARÉIN', 'BÉLGICA', 'BELICE', 'BENÍN',
-            'BIELORRUSIA', 'BIRMANIA', 'BOLIVIA', 'BOSNIA Y HERZEGOVINA', 'BOTSUANA',
-            'BRASIL', 'BRUNÉI', 'BULGARIA', 'BURKINA FASO', 'BURUNDI',
-            'BUTÁN', 'CABO VERDE', 'CAMBOYA', 'CAMERÚN', 'CANADÁ',
-            'CHAD', 'CATAR', 'CHILE', 'CHINA', 'CHIPRE',
-            'COLOMBIA', 'COMORAS', 'CONGO', 'COREA DEL NORTE', 'COREA DEL SUR',
-            'COSTA DE MARFIL', 'COSTA RICA', 'CROACIA', 'CUBA', 'DINAMARCA',
-            'DOMINICA', 'ECUADOR', 'EGIPTO', 'EL SALVADOR', 'EMIRATOS ÁRABES UNIDOS',
-            'ERITREA', 'ESLOVAQUIA', 'ESLOVENIA', 'ESPAÑA', 'ESTADOS UNIDOS',
-            'ESTONIA', 'ESUATINI', 'ETIOPÍA', 'FILIPINAS', 'FINLANDIA',
-            'FIYI', 'FRANCIA', 'GABÓN', 'GAMBIA', 'GEORGIA',
-            'GHANA', 'GRANADA', 'GRECIA', 'GUATEMALA', 'GUINEA',
-            'GUINEA-BISÁU', 'GUINEA ECUATORIAL', 'GUYANA', 'HAITÍ', 'HONDURAS',
-            'HUNGRÍA', 'INDIA', 'INDONESIA', 'IRAK', 'IRÁN',
-            'IRLANDA', 'ISLANDIA', 'ISLAS MARSHALL', 'ISLAS SALOMÓN', 'ISRAEL',
-            'ITALIA', 'JAMAICA', 'JAPÓN', 'JORDANIA', 'KAZAJISTÁN',
-            'KENIA', 'KIRGUISTÁN', 'KIRIBATI', 'KOSOVO', 'KUWAIT',
-            'LAOS', 'LESOTO', 'LETONIA', 'LÍBANO', 'LIBERIA',
-            'LIBIA', 'LIECHTENSTEIN', 'LITUANIA', 'LUXEMBURGO', 'MACEDONIA DEL NORTE',
-            'MADAGASCAR', 'MALASIA', 'MALAUI', 'MALDIVAS', 'MALI',
-            'MALTA', 'MARRUECOS', 'MAURICIO', 'MAURITANIA', 'MÉXICO',
-            'MICRONESIA', 'MOLDAVIA', 'MÓNACO', 'MONGOLIA', 'MONTENEGRO',
-            'MOZAMBIQUE', 'NAMIBIA', 'NAURU', 'NEPAL', 'NICARAGUA',
-            'NÍGER', 'NIGERIA', 'NORUEGA', 'NUEVA ZELANDA', 'OMÁN',
-            'PAÍSES BAJOS', 'PAKISTÁN', 'PALAOS', 'PALESTINA', 'PANAMÁ',
-            'PAPÚA NUEVA GUINEA', 'PARAGUAY', 'PERÚ', 'POLONIA', 'PORTUGAL',
-            'PUERTO RICO', 'REINO UNIDO', 'REPÚBLICA CENTROAFRICANA', 'REPÚBLICA CHECA',
-            'REPÚBLICA DEMOCRÁTICA DEL CONGO', 'REPÚBLICA DOMINICANA', 'RUANDA', 'RUMANÍA',
-            'RUSIA', 'SAMOA', 'SAN CRISTÓBAL Y NIEVES', 'SAN MARINO',
-            'SAN VICENTE Y LAS GRANADINAS', 'SANTA LUCÍA', 'SANTO TOMÉ Y PRÍNCIPE',
-            'SENEGAL', 'SERBIA', 'SEYCHELLES', 'SIERRA LEONA', 'SINGAPUR',
-            'SIRIA', 'SOMALIA', 'SRI LANKA', 'SUDÁFRICA', 'SUDÁN',
-            'SUDÁN DEL SUR', 'SUECIA', 'SUIZA', 'SURINAM', 'TAILANDIA',
-            'TAIWÁN', 'TAYIKISTÁN', 'TANZANIA', 'TIMOR ORIENTAL', 'TOGO',
-            'TONGA', 'TRINIDAD Y TOBAGO', 'TÚNEZ', 'TURKMENISTÁN', 'TURQUÍA',
-            'TUVALU', 'UCRANIA', 'UGANDA', 'URUGUAY', 'UZBEKISTÁN',
-            'VANUATU', 'VATICANO', 'VENEZUELA', 'VIETNAM', 'YEMEN',
-            'YIBUTI', 'ZAMBIA', 'ZIMBABUE'
-        ];
-        
-        paises.sort((a, b) => a.localeCompare(b));
-        
-        paises.forEach(pais => {
-            const option = document.createElement('option');
-            option.value = pais;
-            option.textContent = pais;
-            select.appendChild(option);
-        });
-        
-        if (typeof $ !== 'undefined' && $.fn.select2) {
-            $(select).select2({
-                placeholder: 'BUSCA TU PAÍS',
-                allowClear: false,
-                width: '100%',
-                language: {
-                    searching: function() { return 'Buscando...'; },
-                    noResults: function() { return 'No se encontraron resultados'; },
-                    inputTooShort: function() {
-                        return 'Escribe para comenzar a buscar';
-                    }
-                },
-                minimumInputLength: 1,
-                matcher: function(params, data) {
-                    if (!params.term) return data;
-                    const term = params.term.toUpperCase();
-                    const text = data.text.toUpperCase();
-                    if (text.indexOf(term) > -1) {
-                        return data;
-                    }
-                    return null;
-                }
-            });
-            
-            $(select).on('select2:open', function() {
-                const searchField = document.querySelector('.select2-search__field');
-                if (searchField) {
-                    searchField.style.textTransform = 'uppercase';
-                    searchField.addEventListener('input', function() {
-                        const start = this.selectionStart;
-                        const end = this.selectionEnd;
-                        const value = this.value;
-                        const upperValue = value.toUpperCase();
-                        if (value !== upperValue) {
-                            this.value = upperValue;
-                            this.setSelectionRange(start, end);
-                        }
-                    });
-                }
-            });
-        }
-        
-        console.log('Países cargados correctamente con Select2');
-    }
-
-    // ==========================================
-    // INICIALIZAR VALIDACIÓN DE NÚMEROS
+    // UTILIDADES
     // ==========================================
     inicializarValidacionNumeros() {
         document.querySelectorAll('.solo-numeros').forEach(campo => {
@@ -604,17 +584,11 @@ class AdmisionView {
         });
     }
 
-    // ==========================================
-    // OBTENER TIPO DE POSGRADO SELECCIONADO
-    // ==========================================
     obtenerTipoPosgradoSeleccionado() {
         const radioSeleccionado = document.querySelector('input[name="posgrado"]:checked');
         return radioSeleccionado ? radioSeleccionado.value : null;
     }
 
-    // ==========================================
-    // ACTUALIZAR POSGRADO (con Especialidad)
-    // ==========================================
     actualizarPosgrado(tipoPosgrado) {
         const esMaestria = tipoPosgrado === 'Maestría';
         const esDoctorado = tipoPosgrado === 'Doctorado';
@@ -640,9 +614,6 @@ class AdmisionView {
         }
     }
 
-    // ==========================================
-    // RENDERIZAR PERIODOS Y EVALUACIONES (con Especialidad)
-    // ==========================================
     renderizarPeriodosYEvaluaciones(tipoPosgrado) {
         let programa = '';
 
@@ -672,9 +643,6 @@ class AdmisionView {
         }
     }
 
-    // ==========================================
-    // RENDERIZAR PERIODOS
-    // ==========================================
     renderizarPeriodos(periodos) {
         if (!this.opcionesPeriodo) return;
 
@@ -695,9 +663,6 @@ class AdmisionView {
         this.limpiarErrorPeriodo();
     }
 
-    // ==========================================
-    // RENDERIZAR FORMAS DE EVALUACIÓN
-    // ==========================================
     renderizarFormasEvaluacion(formasEvaluacion) {
         if (!this.evaluacionOpciones) return;
 
@@ -718,9 +683,6 @@ class AdmisionView {
         }).join('');
     }
 
-    // ==========================================
-    // MÉTODOS DE UTILIDAD
-    // ==========================================
     ocultarElementosIniciales() {
         this.mostrarElemento(this.divMaestrias, false, false);
         this.mostrarElemento(this.divDoctorados, false, false);
@@ -729,7 +691,6 @@ class AdmisionView {
         this.mostrarElemento(this.especificarTitulacionContainer, false, false);
         this.mostrarElemento(this.especificarParentescoContainer, false, false);
         this.mostrarElemento(this.especificarCalleContainer, false, false);
-        
         this.mostrarElemento(this.nacionalidadExtranjeraContainer, false, false);
         
         if (this.opcionesPeriodo) {
@@ -905,9 +866,6 @@ class AdmisionView {
         if (this.errorPeriodo) this.errorPeriodo.textContent = mensaje;
     }
 
-    // ==========================================
-    // VALIDAR PARENTESCO
-    // ==========================================
     validarParentesco() {
         if (!this.selectParentesco) return true;
         
@@ -931,9 +889,6 @@ class AdmisionView {
         return true;
     }
 
-    // ==========================================
-    // VALIDAR TIPO DE CALLE
-    // ==========================================
     validarTipoCalle() {
         if (!this.selectTipoCalle) return true;
         
@@ -957,9 +912,6 @@ class AdmisionView {
         return true;
     }
 
-    // ==========================================
-    // VALIDAR PAÍS
-    // ==========================================
     validarPais() {
         if (!this.selectPais) return true;
         
@@ -974,9 +926,6 @@ class AdmisionView {
         return true;
     }
 
-    // ==========================================
-    // VALIDAR NACIONALIDAD EXTRANJERA
-    // ==========================================
     validarNacionalidadExtranjera() {
         if (this.nacionalidadExtranjeraContainer.style.display === 'none') {
             return true;
@@ -994,36 +943,6 @@ class AdmisionView {
         
         this.limpiarErrorCampo(select);
         return true;
-    }
-
-    // ==========================================
-    // ** FUNCIÓN FALTANTE - AGREGADA AQUÍ **
-    // ==========================================
-    /**
-     * Verifica si la nacionalidad seleccionada es extranjera
-     */
-    esNacionalidadExtranjera() {
-        // Método 1: Verificar el contenedor visible
-        if (this.nacionalidadExtranjeraContainer) {
-            const display = window.getComputedStyle(this.nacionalidadExtranjeraContainer).display;
-            if (display !== 'none') {
-                return true;
-            }
-        }
-        
-        // Método 2: Verificar el radio button directamente
-        const radioExtranjero = document.querySelector('input[name="nacionalidad"][value="Otra (Extranjera)"]');
-        if (radioExtranjero) {
-            return radioExtranjero.checked;
-        }
-        
-        // Método 3: Verificar el valor del radio seleccionado
-        const radioSeleccionado = document.querySelector('input[name="nacionalidad"]:checked');
-        if (radioSeleccionado) {
-            return radioSeleccionado.value === 'Otra (Extranjera)';
-        }
-        
-        return false;
     }
 
     limpiarValidaciones() {
@@ -1069,9 +988,6 @@ class AdmisionView {
         window.scrollTo({ top, behavior: 'smooth' });
     }
 
-    // ==========================================
-    // MANEJAR ENVÍO
-    // ==========================================
     manejarEnvio() {
         this.limpiarValidaciones();
         
@@ -1110,17 +1026,23 @@ class AdmisionView {
 
         const nombreCompleto = `${datos.nombre || ''} ${datos.primerApellido || ''} ${datos.segundoApellido || ''}`.trim() || 'No especificado';
         const domicilio = datos.domicilio || {};
+        const direccion = `${domicilio.calle || ''} ${domicilio.numExt || ''}${domicilio.numInt ? ' Int. '+domicilio.numInt : ''}, ${domicilio.colonia || ''}, CP ${domicilio.cp || ''}, ${domicilio.municipio || ''}, ${domicilio.estado || ''}`.trim() || 'No especificada';
+
         const datosAcademicos = datos.datosAcademicos || {};
         const posgradoDetalle = datosAcademicos.posgradoDetalle || 'No seleccionado';
         const anioIngreso = datosAcademicos.anioIngreso || 'No especificado';
         const periodo = datosAcademicos.periodo || 'No seleccionado';
         const formaEvaluacion = datosAcademicos.formaEvaluacion || '';
+
         const contacto = datos.contacto || {};
         const email = contacto.email || 'No especificado';
+
         const contactoEmergencia = datos.contactoEmergencia || {};
         const nombreEmergencia = `${contactoEmergencia.nombre || ''} ${contactoEmergencia.primerApellido || ''} ${contactoEmergencia.segundoApellido || ''}`.trim() || 'No especificado';
+
         const estudiosPrevios = datos.estudiosPrevios || {};
         const motivacion = datos.motivacion || {};
+
         const dominioIngles = datos.dominioIngles || {};
         const experiencia = datos.experienciaLaboral || [];
         const publicaciones = datos.publicaciones || [];
@@ -1236,11 +1158,11 @@ class AdmisionView {
         return html;
     }
 
-    texto(valor, respaldo = 'No especificado') {
-        const texto = valor || respaldo;
-        return this.escaparHtml(String(texto).toUpperCase());
-    }
-
+ texto(valor, respaldo = 'No especificado') {
+    const texto = valor || respaldo;
+    // Cambiar toUpperCase() por toLocaleUpperCase('es-ES')
+    return this.escaparHtml(String(texto).toLocaleUpperCase('es-ES'));
+}
     escaparHtml(valor) {
         return String(valor || '')
             .replace(/&/g, '&amp;')
@@ -1250,9 +1172,6 @@ class AdmisionView {
             .replace(/'/g, '&#039;');
     }
 
-    // ==========================================
-    // MOSTRAR/OCULTAR RESUMEN
-    // ==========================================
     mostrarResumen(html) {
         if (this.contenidoResumen) {
             this.contenidoResumen.innerHTML = html || '<p>No hay datos para mostrar</p>';
@@ -1283,9 +1202,6 @@ class AdmisionView {
         }
     }
 
-    // ==========================================
-    // CONFIRMAR ENVÍO
-    // ==========================================
     async confirmarEnvio() {
         try {
             if (!this.validarEmailParaEnvio()) {
@@ -1319,9 +1235,9 @@ class AdmisionView {
     }
 }
 
-
 if (typeof window !== 'undefined') {
     window.AdmisionView = AdmisionView;
 }
 
-console.log('Clase AdmisionView cargada correctamente con validación de email');
+console.log('✅ AdmisionView cargado correctamente');
+console.log('📌 MÉXICO = ID 120, MEXICANA = ID 120');

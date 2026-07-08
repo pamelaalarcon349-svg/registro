@@ -78,16 +78,11 @@
         width:100%;
         padding:15px;
     }
-
-    .form-control{
-        min-height:48px;
-    }
-
     .datepicker-group .fa-calendar{
         bottom:14px !important;
         right:14px !important;
-    }
-}
+    }}
+
 
 @media (max-width:768px){
 

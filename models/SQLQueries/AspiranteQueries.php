@@ -13,22 +13,60 @@ class AspiranteQueries extends DatabaseQueries
     public function guardarAspirante(array $data): bool
     {
         $sql = "INSERT INTO Aspirante (
-            nacionalidad_asp, curp_asp, nombre_asp, primer_apellido_asp, segundo_apellido_asp,
-            genero_asp, fecha_nacimiento_asp, lugar_nacimiento_asp,
-            lada_internacional_asp, telefono_fijo_asp, extension_telefonica_asp, telefono_movil_asp,
+            nacionalidad_asp, 
+            curp_asp, 
+            nombre_asp, 
+            primer_apellido_asp, 
+            segundo_apellido_asp,
+            genero_asp, 
+            fecha_nacimiento_asp, 
+            lugar_nacimiento_asp,
+            lada_internacional_asp,
+            telefono_fijo_asp, 
+            extension_telefonica_asp, 
+            telefono_movil_asp,
             correo_electronico_asp,
-            codigo_postal_asp, estado_pais_asp, municipio_asp, localidad_asp, colonia_asp,
-            tipo_calle_asp, calle_asp, numero_exterior_asp, numero_interior_asp, pais_asp,
-            nombre_contacto_emg, primer_apellido_emg, segundo_apellido_emg,
-            lada_internacional_emg, telefono_fijo_emg, extension_emg, telefono_movil_emg, tipo_parentesco_emg,
-            posgrado_ingresar_asp, anio_ingreso_posgrado_asp, periodo_ingreso_posgrados_asp,
-            institucion_educativa_asp, grado_academico_obtenido_asp, anio_obtencion_grado_asp,
-            promedio_obtenido_asp, tipo_titulacion_asp,
-            ingles_oral_asp, ingles_escrito_asp, ingles_auditivo_asp, ingles_lectora_asp,
-            institucion_empresa_asp, tipo_experiencia_asp, puesto_funciones_asp, tiempo_laborado_asp,
-            titulo_publicacion_asp, tipo_publicacion_asp, doi_articulo_asp,
-            razon_estudio_inaoe_asp, medio_enterado_asp,
-            estatus_solicitud_asp, fecha_creacion
+            codigo_postal_asp, 
+            estado_pais_asp, 
+            municipio_asp, 
+            localidad_asp, 
+            colonia_asp,
+            tipo_calle_asp, 
+            calle_asp, 
+            numero_exterior_asp, 
+            numero_interior_asp, 
+            pais_asp,
+            nombre_contacto_emg, 
+            primer_apellido_emg, 
+            segundo_apellido_emg,
+            lada_internacional_emg, 
+            telefono_fijo_emg, 
+            extension_emg, 
+            telefono_movil_emg, 
+            tipo_parentesco_emg,
+            posgrado_ingresar_asp, 
+            anio_ingreso_posgrado_asp, 
+            periodo_ingreso_posgrados_asp,
+            institucion_educativa_asp, 
+            grado_academico_obtenido_asp, 
+            anio_obtencion_grado_asp,
+            promedio_obtenido_asp, 
+            tipo_titulacion_asp,
+            ingles_oral_asp, 
+            ingles_escrito_asp, 
+            ingles_auditivo_asp, 
+            ingles_lectora_asp,
+            institucion_empresa_asp, 
+            tipo_experiencia_asp, 
+            puesto_funciones_asp, 
+            tiempo_laborado_asp,
+            titulo_publicacion_asp, 
+            tipo_publicacion_asp, 
+            doi_articulo_asp,
+            razon_estudio_inaoe_asp, 
+            medio_enterado_asp,
+            estatus_solicitud_asp, 
+            fecha_creacion
         ) VALUES (
             ?, ?, ?, ?, ?,
             ?, ?, ?,
@@ -53,7 +91,7 @@ class AspiranteQueries extends DatabaseQueries
     }
 
     /**
-     * Obtiene el último ID insertado usando SCOPE_IDENTITY()
+     * Obtiene el último ID insertado
      */
     public function obtenerUltimoId(): ?int
     {
@@ -75,42 +113,82 @@ class AspiranteQueries extends DatabaseQueries
      */
     private function prepareParams(array $data): array
     {
+        error_log("=== PREPARANDO PARÁMETROS PARA INSERT ===");
+        error_log("Nacionalidad recibida: " . ($data['nacionalidad'] ?? 'NULL'));
+        error_log("Nacionalidad Extranjera ID: " . ($data['nacionalidadExtranjeraId'] ?? 'NULL'));
+        error_log("Nacionalidad Extranjera Nombre: " . ($data['nacionalidadExtranjera'] ?? 'NULL'));
+        error_log("País ID: " . ($data['domicilio']['pais'] ?? 'NULL'));
+
         // ==========================================
-        // 1. NACIONALIDAD (1 = Mexicana, 2 = Extranjera)
+        // 1. NACIONALIDAD - Usar el ID del frontend
         // ==========================================
-        $nacionalidadId = ($data['nacionalidad'] ?? 'Mexicana') === 'Mexicana' ? 1 : 2;
+        $nacionalidadSeleccionada = $data['nacionalidad'] ?? 'Mexicana';
+        $nacionalidadId = 120; // Default: México (ID 120 en Aspirante)
+        
+        if ($nacionalidadSeleccionada === 'Mexicana') {
+            $nacionalidadId = 120; // México es ID 120 en la tabla Aspirante
+            error_log("✅ Nacionalidad: Mexicana → ID 120");
+        } else {
+            // Usar el ID que viene del frontend
+            if (isset($data['nacionalidadExtranjeraId']) && !empty($data['nacionalidadExtranjeraId'])) {
+                $nacionalidadId = (int)$data['nacionalidadExtranjeraId'];
+                error_log("✅ Nacionalidad: Usando ID del frontend → " . $nacionalidadId);
+            } else {
+                // FALLBACK: Buscar por nombre si no viene ID
+                $nombre = $data['nacionalidadExtranjera'] ?? '';
+                error_log("⚠️ No vino ID, buscando por nombre: " . $nombre);
+                
+                if (!empty($nombre)) {
+                    $nombre = strtoupper(trim($nombre));
+                    if (strpos($nombre, '(') !== false) {
+                        $nombre = trim(explode('(', $nombre)[0]);
+                    }
+                    
+                    $sql = "SELECT ID FROM cat_paises_gentilisio WHERE UPPER(Gentilicio) = ?";
+                    $stmt = $this->executeQuery($sql, [$nombre]);
+                    if ($stmt) {
+                        $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
+                        if ($row) {
+                            $nacionalidadId = (int)$row['ID'];
+                            error_log("   - Encontrado por nombre: ID " . $nacionalidadId);
+                        }
+                        sqlsrv_free_stmt($stmt);
+                    }
+                }
+                
+                // Si aún no tenemos ID, usar 2 como fallback
+                if (empty($nacionalidadId) || $nacionalidadId == 0) {
+                    $nacionalidadId = 2;
+                    error_log("   - ⚠️ FALLBACK: usando ID 2");
+                }
+            }
+        }
+        
+        error_log("🏁 ID FINAL de nacionalidad: " . $nacionalidadId);
 
         // ==========================================
         // 2. GÉNERO (1 = Hombre, 2 = Mujer, 3 = No binario)
         // ==========================================
         $sexo = strtoupper($data['sexo'] ?? 'HOMBRE');
-        $genero = match($sexo) {
-            'HOMBRE' => 1,
-            'MUJER' => 2,
-            'NO BINARIO' => 3,
-            default => 1
-        };
+        $genero = 1;
+        if ($sexo === 'MUJER') $genero = 2;
+        if ($sexo === 'NO BINARIO') $genero = 3;
 
         // ==========================================
         // 3. POSGRADO (1 = Maestría, 2 = Doctorado, 3 = Especialidad)
         // ==========================================
         $posgrado = $data['datosAcademicos']['posgrado'] ?? '';
-        $posgradoId = match($posgrado) {
-            'Maestría' => 1,
-            'Doctorado' => 2,
-            'Especialidad' => 3,
-            default => 1
-        };
+        $posgradoId = 1;
+        if ($posgrado === 'Doctorado') $posgradoId = 2;
+        if ($posgrado === 'Especialidad') $posgradoId = 3;
 
         // ==========================================
-        // 4. PERIODO - ⚠️ SOLO PERMITE '1' SEGÚN LA RESTRICCIÓN
+        // 4. PERIODO - SIEMPRE 1 por restricción
         // ==========================================
-        // La restricción check_periodo_ingreso_posgrados_asp SOLO permite '1'
-        // Así que siempre enviamos 1
-        $periodoId = 1; // Fijo en 1 por la restricción
+        $periodoId = 1;
 
         // ==========================================
-        // 5. PARENTESCO (1-6 según restricción)
+        // 5. PARENTESCO (1-6)
         // ==========================================
         $parentescoMap = [
             'MADRE' => 1,
@@ -123,7 +201,7 @@ class AspiranteQueries extends DatabaseQueries
             'PRIMO' => 5,
             'HIJO(A)' => 6,
             'HIJO' => 6,
-            'OTRO' => 6  // ⚠️ 'OTRO' también va a 6 porque la restricción solo permite 1-6
+            'OTRO' => 6
         ];
         $parentesco = strtoupper($data['contactoEmergencia']['parentesco'] ?? '');
         $tipoParentesco = $parentescoMap[$parentesco] ?? 1;
@@ -137,10 +215,10 @@ class AspiranteQueries extends DatabaseQueries
             'OTRO' => 3
         ];
         $tipoTitulacion = strtoupper($data['estudiosPrevios']['tipoTitulacion'] ?? '');
-        $tipoTitulacionId = $titulacionMap[strtoupper(explode(' - ', $tipoTitulacion)[0])] ?? 1;
+        $tipoTitulacionId = $titulacionMap[explode(' - ', $tipoTitulacion)[0]] ?? 1;
 
         // ==========================================
-        // 7. TIPO DE CALLE (1-5 según restricción)
+        // 7. TIPO DE CALLE (1-5)
         // ==========================================
         $tipoCalleMap = [
             'CALLE' => 1,
@@ -148,13 +226,56 @@ class AspiranteQueries extends DatabaseQueries
             'BULEVAR' => 3,
             'CAMINO' => 4,
             'PRIVADA' => 5,
-            'OTRO' => 5  // ⚠️ 'OTRO' va a 5 porque la restricción solo permite 1-5
+            'OTRO' => 5
         ];
         $tipoCalle = strtoupper($data['domicilio']['tipoCalle'] ?? '');
         $tipoCalleId = $tipoCalleMap[$tipoCalle] ?? 1;
 
         // ==========================================
-        // 8. NIVEL DE INGLÉS (1, 2, 3)
+        // 8. PAÍS - Usar el ID del frontend
+        // ==========================================
+        $paisId = $data['domicilio']['pais'] ?? '';
+        $paisNombre = 'MÉXICO';
+        
+        if (!empty($paisId)) {
+            if (is_numeric($paisId)) {
+                $paisIdInt = (int)$paisId;
+                if ($paisIdInt == 1 || $paisIdInt == 120) {
+                    $paisNombre = 'MÉXICO';
+                } else {
+                    $sql = "SELECT NombrePais FROM cat_paises_gentilisio WHERE ID = ?";
+                    $stmt = $this->executeQuery($sql, [$paisIdInt]);
+                    if ($stmt) {
+                        $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
+                        if ($row) {
+                            $paisNombre = strtoupper(trim($row['NombrePais']));
+                            error_log("✅ País encontrado por ID " . $paisIdInt . ": " . $paisNombre);
+                        }
+                        sqlsrv_free_stmt($stmt);
+                    }
+                    
+                    if (empty($paisNombre) || $paisNombre === 'MÉXICO') {
+                        $sql = "SELECT nombre_pais FROM sga_cat_pais WHERE id = ?";
+                        $stmt = $this->executeQuery($sql, [$paisIdInt]);
+                        if ($stmt) {
+                            $row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
+                            if ($row) {
+                                $paisNombre = strtoupper(trim($row['nombre_pais']));
+                                error_log("✅ País encontrado en sga_cat_pais ID " . $paisIdInt . ": " . $paisNombre);
+                            }
+                            sqlsrv_free_stmt($stmt);
+                        }
+                    }
+                }
+            } else {
+                $paisNombre = strtoupper(trim($paisId));
+            }
+        }
+        
+        error_log("🏁 País final: " . $paisNombre);
+
+        // ==========================================
+        // 9. NIVEL DE INGLÉS (1, 2, 3)
         // ==========================================
         $nivelMap = [
             'BÁSICO' => 1,
@@ -163,14 +284,13 @@ class AspiranteQueries extends DatabaseQueries
             'AVANZADO' => 3
         ];
         $ingles = $data['dominioIngles'] ?? [];
-        
         $inglesOral = $nivelMap[strtoupper($ingles['expresionOral'] ?? '')] ?? null;
         $inglesEscrito = $nivelMap[strtoupper($ingles['expresionEscrita'] ?? '')] ?? null;
         $inglesAuditivo = $nivelMap[strtoupper($ingles['comprensionAuditiva'] ?? '')] ?? null;
         $inglesLector = $nivelMap[strtoupper($ingles['comprensionLectora'] ?? '')] ?? null;
 
         // ==========================================
-        // 9. TIPO DE EXPERIENCIA (1, 2, 3)
+        // 10. EXPERIENCIA LABORAL
         // ==========================================
         $experiencia = $data['experienciaLaboral'] ?? [];
         $institucionEmpresa = null;
@@ -182,18 +302,15 @@ class AspiranteQueries extends DatabaseQueries
             $primeraExp = $experiencia[0];
             $institucionEmpresa = $this->cleanString($primeraExp['institucion'] ?? '');
             $tipoExp = strtoupper($primeraExp['tipoExperiencia'] ?? '');
-            $tipoExperiencia = match($tipoExp) {
-                'PROFESIONAL' => 1,
-                'DOCENTE' => 2,
-                'OTRO' => 3,
-                default => 1
-            };
+            $tipoExperiencia = 1;
+            if ($tipoExp === 'DOCENTE') $tipoExperiencia = 2;
+            if ($tipoExp === 'OTRO') $tipoExperiencia = 3;
             $puestoFunciones = $this->cleanString($primeraExp['puesto'] ?? '');
             $tiempoLaborado = $this->cleanString($primeraExp['tiempoLaborado'] ?? '');
         }
 
         // ==========================================
-        // 10. PUBLICACIONES
+        // 11. PUBLICACIONES
         // ==========================================
         $publicaciones = $data['publicaciones'] ?? [];
         $tituloPublicacion = null;
@@ -208,7 +325,7 @@ class AspiranteQueries extends DatabaseQueries
         }
 
         // ==========================================
-        // 11. MEDIO (1, 2, 3, 4)
+        // 12. MEDIO (1, 2, 3, 4)
         // ==========================================
         $medioMap = [
             'FERIA DE POSGRADOS' => 1,
@@ -221,89 +338,112 @@ class AspiranteQueries extends DatabaseQueries
         $medioId = $medioMap[$medio] ?? 1;
 
         // ==========================================
-        // 12. CONVERTIR FECHA
+        // 13. FECHA - SIEMPRE CON VALOR
         // ==========================================
-        $fechaNacimiento = $this->cleanString($data['fechaNacimiento'] ?? '');
-        if ($fechaNacimiento) {
-            $fechaNacimiento = $this->convertirFecha($fechaNacimiento);
+        $fechaNacimiento = $data['fechaNacimiento'] ?? '';
+
+        if (empty($fechaNacimiento)) {
+            $fechaNacimiento = date('d/m/Y');
+            error_log("⚠️ Fecha vacía, usando: " . $fechaNacimiento);
         }
 
+        $fechaNacimiento = $this->convertirFecha($fechaNacimiento);
+
+        if (empty($fechaNacimiento)) {
+            $fechaNacimiento = date('Y-m-d');
+            error_log("⚠️ Fecha null, usando: " . $fechaNacimiento);
+        }
+
+        error_log("📅 Fecha final: " . $fechaNacimiento);
+
         // ==========================================
-        // 13. CONSTRUIR ARRAY DE PARÁMETROS
+        // 14. CONSTRUIR PARÁMETROS (51 en total)
         // ==========================================
-        return [
-            // Datos generales
-            $nacionalidadId,                                    // 0
-            $this->cleanString($data['curp'] ?? ''),            // 1
-            $this->cleanString($data['nombre'] ?? ''),          // 2
-            $this->cleanString($data['primerApellido'] ?? ''),  // 3
-            $this->cleanString($data['segundoApellido'] ?? ''), // 4
+        $params = [
+            // 1-5: Datos generales
+            $nacionalidadId,
+            $this->cleanString($data['curp'] ?? ''),
+            $this->cleanString($data['nombre'] ?? ''),
+            $this->cleanString($data['primerApellido'] ?? ''),
+            $this->cleanString($data['segundoApellido'] ?? ''),
             
-            // Género y fecha
-            $genero,                                            // 5
-            $fechaNacimiento,                                   // 6
-            $this->cleanString($data['lugarNacimiento'] ?? ''), // 7
+            // 6-8: Género y fecha
+            $genero,
+            $fechaNacimiento,
+            $this->cleanString($data['lugarNacimiento'] ?? ''),
             
-            // Contacto
-            $this->cleanString($data['contacto']['lada'] ?? ''),    // 8
-            $this->cleanString($data['contacto']['telFijo'] ?? ''), // 9
-            $this->cleanString($data['contacto']['ext'] ?? ''),     // 10
-            $this->cleanString($data['contacto']['telMovil'] ?? ''),// 11
-            $this->cleanString($data['contacto']['email'] ?? ''),   // 12
+            // 9-13: Contacto
+            $this->cleanString($data['contacto']['lada'] ?? ''),
+            $this->cleanString($data['contacto']['telFijo'] ?? ''),
+            $this->cleanString($data['contacto']['ext'] ?? ''),
+            $this->cleanString($data['contacto']['telMovil'] ?? ''),
+            $this->cleanString($data['contacto']['email'] ?? ''),
             
-            // Domicilio
-            $this->cleanString($data['domicilio']['cp'] ?? ''),         // 13
-            $this->cleanString($data['domicilio']['estado'] ?? ''),     // 14
-            $this->cleanString($data['domicilio']['municipio'] ?? ''),  // 15
-            $this->cleanString($data['domicilio']['localidad'] ?? ''),  // 16
-            $this->cleanString($data['domicilio']['colonia'] ?? ''),    // 17
-            $tipoCalleId,                                               // 18
-            $this->cleanString($data['domicilio']['calle'] ?? ''),      // 19
-            $this->cleanString($data['domicilio']['numExt'] ?? ''),     // 20
-            $this->cleanString($data['domicilio']['numInt'] ?? ''),     // 21
-            $this->cleanString($data['domicilio']['pais'] ?? ''),       // 22
+            // 14-22: Domicilio
+            $this->cleanString($data['domicilio']['cp'] ?? ''),
+            $this->cleanString($data['domicilio']['estado'] ?? ''),
+            $this->cleanString($data['domicilio']['municipio'] ?? ''),
+            $this->cleanString($data['domicilio']['localidad'] ?? ''),
+            $this->cleanString($data['domicilio']['colonia'] ?? ''),
+            $tipoCalleId,
+            $this->cleanString($data['domicilio']['calle'] ?? ''),
+            $this->cleanString($data['domicilio']['numExt'] ?? ''),
+            $this->cleanString($data['domicilio']['numInt'] ?? ''),
+            $paisNombre,
             
-            // Contacto de emergencia
-            $this->cleanString($data['contactoEmergencia']['nombre'] ?? ''),          // 23
-            $this->cleanString($data['contactoEmergencia']['primerApellido'] ?? ''),  // 24
-            $this->cleanString($data['contactoEmergencia']['segundoApellido'] ?? ''), // 25
-            $this->cleanString($data['contactoEmergencia']['lada'] ?? ''),            // 26
-            $this->cleanString($data['contactoEmergencia']['telFijo'] ?? ''),         // 27
-            $this->cleanString($data['contactoEmergencia']['ext'] ?? ''),             // 28
-            $this->cleanString($data['contactoEmergencia']['telMovil'] ?? ''),        // 29
-            $tipoParentesco,                                        // 30
+            // 23-30: Contacto emergencia
+            $this->cleanString($data['contactoEmergencia']['nombre'] ?? ''),
+            $this->cleanString($data['contactoEmergencia']['primerApellido'] ?? ''),
+            $this->cleanString($data['contactoEmergencia']['segundoApellido'] ?? ''),
+            $this->cleanString($data['contactoEmergencia']['lada'] ?? ''),
+            $this->cleanString($data['contactoEmergencia']['telFijo'] ?? ''),
+            $this->cleanString($data['contactoEmergencia']['ext'] ?? ''),
+            $this->cleanString($data['contactoEmergencia']['telMovil'] ?? ''),
+            $tipoParentesco,
             
-            // Datos académicos
-            $posgradoId,                                            // 31
-            $this->cleanString($data['datosAcademicos']['anioIngreso'] ?? ''), // 32
-            $periodoId,                                             // 33 ⚠️ SIEMPRE 1
-            $this->cleanString($data['estudiosPrevios']['institucion'] ?? ''), // 34
-            $this->cleanString($data['estudiosPrevios']['gradoAcademico'] ?? ''), // 35
-            $this->cleanString($data['estudiosPrevios']['anioGrado'] ?? ''), // 36
-            $this->cleanFloat($data['estudiosPrevios']['promedio'] ?? 0), // 37
-            $tipoTitulacionId,                                      // 38
+            // 31-38: Datos académicos
+            $posgradoId,
+            $this->cleanString($data['datosAcademicos']['anioIngreso'] ?? ''),
+            $periodoId,
+            $this->cleanString($data['estudiosPrevios']['institucion'] ?? ''),
+            $this->cleanString($data['estudiosPrevios']['gradoAcademico'] ?? ''),
+            $this->cleanString($data['estudiosPrevios']['anioGrado'] ?? ''),
+            $this->cleanFloat($data['estudiosPrevios']['promedio'] ?? 0),
+            $tipoTitulacionId,
             
-            // Inglés
-            $inglesOral,    // 39
-            $inglesEscrito, // 40
-            $inglesAuditivo,// 41
-            $inglesLector,  // 42
+            // 39-42: Inglés
+            $inglesOral,
+            $inglesEscrito,
+            $inglesAuditivo,
+            $inglesLector,
             
-            // Experiencia laboral
-            $institucionEmpresa, // 43
-            $tipoExperiencia,    // 44
-            $puestoFunciones,    // 45
-            $tiempoLaborado,     // 46
+            // 43-46: Experiencia
+            $institucionEmpresa,
+            $tipoExperiencia,
+            $puestoFunciones,
+            $tiempoLaborado,
             
-            // Publicaciones
-            $tituloPublicacion, // 47
-            $tipoPublicacion,   // 48
-            $doi,               // 49
+            // 47-49: Publicaciones
+            $tituloPublicacion,
+            $tipoPublicacion,
+            $doi,
             
-            // Motivación
-            $this->cleanString($data['motivacion']['razon'] ?? ''), // 50
-            $medioId                                                // 51
+            // 50-51: Motivación
+            $this->cleanString($data['motivacion']['razon'] ?? ''),
+            $medioId
         ];
+
+        error_log("📋 PARÁMETROS GENERADOS (primeros 5): " . 
+            json_encode([
+                'nacionalidadId' => $params[0],
+                'curp' => $params[1],
+                'nombre' => $params[2],
+                'primerApellido' => $params[3],
+                'segundoApellido' => $params[4]
+            ])
+        );
+
+        return $params;
     }
 
     /**
@@ -315,19 +455,18 @@ class AspiranteQueries extends DatabaseQueries
             return null;
         }
 
-        // Si ya está en formato YYYY-MM-DD
+        $fecha = trim($fecha);
+
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha)) {
             return $fecha;
         }
 
-        // Si está en formato DD/MM/YYYY
         if (preg_match('/^(\d{2})[\/\-](\d{2})[\/\-](\d{4})$/', $fecha, $matches)) {
             return $matches[3] . '-' . $matches[2] . '-' . $matches[1];
         }
 
-        // Intentar con strtotime
         $timestamp = strtotime($fecha);
-        if ($timestamp !== false) {
+        if ($timestamp !== false && $timestamp > 0) {
             return date('Y-m-d', $timestamp);
         }
 
@@ -335,7 +474,41 @@ class AspiranteQueries extends DatabaseQueries
     }
 
     /**
-     * Verifica si un CURP ya existe en la base de datos
+     * Limpia una cadena
+     */
+    protected function cleanString(?string $value): ?string
+{
+    if ($value === null || $value === '') {
+        return null;
+    }
+    $value = trim($value);
+    // IMPORTANTE: Usar mb_strtoupper con UTF-8
+    $value = mb_strtoupper($value, 'UTF-8');
+    
+   
+    $value = str_replace(
+        ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü'],
+        ['Á', 'É', 'Í', 'Ó', 'Ú', 'Ñ', 'Ü'],
+        $value
+    );
+    
+    return $value ?: null;
+}
+
+    /**
+     * Limpia un valor flotante
+     */
+    protected function cleanFloat($value): ?float
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $value = str_replace(',', '.', $value);
+        return floatval($value);
+    }
+
+    /**
+     * Verifica si un CURP ya existe
      */
     public function existeCurp(string $curp): bool
     {

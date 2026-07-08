@@ -9,9 +9,11 @@
 define('DB_SERVER', 'DESKTOP-I7L34OR\PAMEUWU');
 define('DB_USERNAME', 'pame');
 define('DB_PASSWORD', '12345');
-define('DB_DATABASE', 'pRegistro1');
-
-// ==========================================
+define('DB_DATABASE', 'pRegistro');
+// MÉXICO SIEMPRE SERÁ ID 120
+define('MEXICO_ID', 120);  // ← CAMBIADO de 1 a 120
+define('MEXICO_NOMBRE', 'MÉXICO');
+// ========================
 // CONFIGURACIÓN DE LA APLICACIÓN
 // ==========================================
 define('APP_NAME', 'INAOE - Solicitud de Admisión');
